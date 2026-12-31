@@ -1,0 +1,1 @@
+A different DNS server for each app, without root

@@ -1,0 +1,24 @@
+Netlane lets you pick a DNS server for your phone, and a different one for any app.
+
+For example: a family filter for a kids' game, AdGuard for one app, and your normal network DNS for everything else.
+
+<b>What it does</b>
+
+* One server for all apps, and a different one for any app you choose
+* Encrypted DNS (DoH and DoT)
+* Built-in servers: Cloudflare, Quad9, AdGuard, Google, Control D, CleanBrowsing, or add your own
+* Auto-start (experimental): on only while the apps you chose are open
+* A log of which app looked up what, kept on your phone for 24 hours
+* A backup server for when yours stops answering
+* A PIN lock for parents
+* 18 languages
+
+<b>How it works</b>
+
+Netlane uses Android's VPN feature on the phone itself, and only DNS lookups go through it. Android allows one VPN app at a time, so Netlane can't run together with another VPN.
+
+<b>Privacy</b>
+
+No accounts, ads, analytics or servers of ours. Your lookups go only to the DNS servers you choose.
+
+Works on Android 11 and later. No root needed.

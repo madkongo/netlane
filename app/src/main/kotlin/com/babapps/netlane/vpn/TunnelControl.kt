@@ -1,0 +1,96 @@
+package com.babapps.netlane.vpn
+
+import com.babapps.netlane.core.model.LeftOnAction
+import com.babapps.netlane.core.model.leftOnAction
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.VpnService
+import android.service.quicksettings.TileService
+import com.babapps.netlane.core.model.autoStartActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+sealed interface TunnelStatus {
+    data object Stopped : TunnelStatus
+    data class Running(val sinceMs: Long) : TunnelStatus
+    /** [message]: a string resource, so Home shows it in the language on screen. */
+    data class Failed(@androidx.annotation.StringRes val message: Int) : TunnelStatus
+}
+
+/** Starting and stopping the tunnel from the UI, the tile and the boot receiver. */
+object TunnelControl {
+    private val state = MutableStateFlow<TunnelStatus>(TunnelStatus.Stopped)
+    val status: StateFlow<TunnelStatus> = state.asStateFlow()
+    val isRunning: Boolean get() = state.value is TunnelStatus.Running
+
+    /** True when the user has already approved this app as their VPN, so it can start without a dialog. */
+    fun isPrepared(context: Context): Boolean = VpnService.prepare(context) == null
+
+    /** False if Android refused (e.g. a start from the background it doesn't allow). */
+    fun start(context: Context): Boolean = startKeeper(context, action = null)
+
+    private fun startKeeper(context: Context, action: String?): Boolean = try {
+        context.startForegroundService(Intent(context, TunnelKeeperService::class.java).setAction(action))
+        hasAskedToStart = true
+        true
+    } catch (e: IllegalStateException) { // ForegroundServiceStartNotAllowedException on Android 12+
+        com.babapps.netlane.diag.AppLog.w("Netlane", "Android refused to start Netlane", e)
+        false
+    }
+
+    /** Opening the app after a pause's time has passed (e.g. the phone slept through the alarm): resume now. */
+    fun resumeIfPauseOver(context: Context) {
+        val config = com.babapps.netlane.data.AppGraph.config.config.value
+        val over = config.enabled && config.pausedUntilMs != 0L && config.pausedUntilMs <= System.currentTimeMillis()
+        if (over && isPrepared(context)) start(context)
+    }
+
+    private var hasCheckedLeftOn = false
+
+    /** The keeper was asked to start in this process; the tunnel may not have reported Running yet. */
+    private var hasAskedToStart = false
+
+    /**
+     * First opening of the app in a new process: the settings may say "on" while nothing runs, because the app was
+     * force-stopped or killed without a restart. Home would then show "Connecting" for ever. Follow the
+     * "Restart after a crash" setting, as the keeper does when Android restarts it: start again, or show Off.
+     */
+    fun recoverIfLeftOn(context: Context) {
+        if (hasCheckedLeftOn) return
+        hasCheckedLeftOn = true
+        val config = com.babapps.netlane.data.AppGraph.config.config.value
+        val isUpOrStarting = hasAskedToStart || TunnelKeeperService.isAlive || state.value !is TunnelStatus.Stopped
+        when (config.leftOnAction(System.currentTimeMillis(), isUpOrStarting, isPrepared(context))) {
+            LeftOnAction.None -> Unit
+            LeftOnAction.Start -> if (!start(context)) switchOff()
+            LeftOnAction.TurnOff -> switchOff()
+        }
+    }
+
+    private fun switchOff() {
+        com.babapps.netlane.data.AppGraph.config.update { it.copy(enabled = false, pausedUntilMs = 0) }
+    }
+
+    fun stop(context: Context) {
+        context.startService(Intent(context, TunnelKeeperService::class.java).setAction(TunnelKeeperService.ACTION_STOP))
+    }
+
+    /**
+     * Start or stop watching for auto-start apps to match the settings. Safe to call any time; does nothing while
+     * Netlane is switched on by hand.
+     */
+    fun syncAutoStart(context: Context) {
+        val config = com.babapps.netlane.data.AppGraph.config.config.value
+        if (config.enabled) return
+        val watch = config.autoStartActive && isPrepared(context) && ForegroundApp.isAllowed(context)
+        if (watch == TunnelKeeperService.isWatching) return
+        if (watch) startKeeper(context, TunnelKeeperService.ACTION_WATCH) else stop(context)
+    }
+
+    internal fun report(context: Context, status: TunnelStatus) {
+        state.value = status
+        TileService.requestListeningState(context, ComponentName(context, DnsTileService::class.java))
+    }
+}

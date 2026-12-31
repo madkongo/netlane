@@ -1,0 +1,529 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Netlane's English text. Translations go in values-<locale>/strings.xml with the same keys.
+  - Keep every %1$s / %1$d placeholder (the order may change). %% is a literal percent sign.
+  - Netlane, Android, Cloudflare, Quad9, AdGuard, Google, Control D, CleanBrowsing, NextDNS, DoH and DoT are names: keep them.
+  - Short and plain, like the English. Names of Android settings ("Private DNS", "Usage access") should match what Android shows.
+  - The build checks placeholders (gradle/translation-check.gradle.kts) and missing or extra keys (lint).
+-->
+<resources>
+    <string name="app_name" translatable="false">Netlane</string>
+
+    <!-- common -->
+    <string name="common_cancel">Cancel</string>
+    <string name="common_more_info">More info</string>
+    <!-- Screen reader label for the button that empties the search box -->
+    <string name="common_clear_search">Clear search</string>
+    <!-- Label: the app's lookups are stopped -->
+    <string name="common_blocked">Blocked</string>
+    <!-- Backup server choice: any encrypted server that works -->
+    <string name="common_automatic">Automatic</string>
+    <!-- Label: the app is left out of Netlane and uses the network's DNS -->
+    <string name="common_not_routed">Not routed</string>
+    <!-- Label: the app uses the default server -->
+    <string name="common_default">Default</string>
+    <string name="common_language">Language</string>
+    <!-- Language choice: follow the phone's language -->
+    <string name="common_language_system">System default</string>
+
+    <!-- servers (shared) -->
+    <!-- Name of the built-in server that uses the DNS your Wi-Fi router or mobile carrier gives -->
+    <string name="servers_name_network">Network DNS</string>
+    <!-- Note under "Network DNS" -->
+    <string name="servers_note_network">Your router or carrier</string>
+    <!-- Note under a public DNS server that blocks nothing -->
+    <string name="servers_note_no_filtering">No filtering</string>
+    <string name="servers_note_malware_adult">Blocks malware, adult sites</string>
+    <string name="servers_note_malware">Blocks malware</string>
+    <!-- AdGuard is a brand: keep it -->
+    <string name="servers_note_adguard">AdGuard filtering</string>
+    <string name="servers_note_family">Family filter</string>
+    <!-- %1$s = DNS server IP addresses, or "no network" -->
+    <string name="servers_plain_dns">Plain DNS (unencrypted) · %1$s</string>
+    <!-- Shown in place of addresses when the phone has no network -->
+    <string name="servers_no_network">no network</string>
+
+    <!-- app groups -->
+    <!-- Filter chip on the Apps tab -->
+    <string name="apps_group_browsers">Browsers</string>
+    <!-- Filter chip on the Apps tab -->
+    <string name="apps_group_games">Games</string>
+    <!-- Filter chip on the Apps tab -->
+    <string name="apps_group_social">Social</string>
+    <!-- Filter chip on the Apps tab -->
+    <string name="apps_group_video">Video</string>
+    <!-- Filter chip on the Apps tab -->
+    <string name="apps_group_music">Music</string>
+    <!-- Filter chip on the Apps tab -->
+    <string name="apps_group_news">News</string>
+    <!-- Filter chip on the Apps tab -->
+    <string name="apps_group_maps">Maps</string>
+    <!-- Filter chip on the Apps tab -->
+    <string name="apps_group_photos">Photos</string>
+    <!-- Filter chip on the Apps tab -->
+    <string name="apps_group_work">Work</string>
+    <!-- Menu path inside Chrome, Brave and Edge: use the words those browsers show in this language -->
+    <string name="apps_own_dns_path_chrome">Settings › Privacy and security › Use secure DNS</string>
+    <!-- Menu path inside Opera: use the words Opera shows in this language -->
+    <string name="apps_own_dns_path_opera">Settings › Secure DNS</string>
+    <!-- Menu path inside Samsung Internet: use the words it shows in this language -->
+    <string name="apps_own_dns_path_samsung">Settings › Privacy › Secure DNS</string>
+    <!-- Menu path inside Firefox: use the words Firefox shows in this language -->
+    <string name="apps_own_dns_path_firefox">Settings › Privacy and security › DNS over HTTPS</string>
+    <!-- Button: decline for now (asked again later) -->
+    <string name="common_not_now">Not now</string>
+
+    <!-- onboarding -->
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_agree_continue">Agree and continue</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_choose_apps">Choose apps now</string>
+    <string name="onboarding_done">Done</string>
+    <!-- Screen reader label for the progress bar -->
+    <string name="onboarding_step_of">Step %1$d of %2$d</string>
+    <string name="onboarding_welcome_title">A DNS server for each app</string>
+    <string name="onboarding_welcome_body">Pick a DNS server for your phone, and a different one for any app.</string>
+    <string name="onboarding_vpn_title">Netlane uses Android\'s VPN feature</string>
+    <!-- "lookup" = a DNS query: the phone asking for a website's address -->
+    <string name="onboarding_vpn_body">It\'s the only way to see which app made each lookup.</string>
+    <string name="onboarding_vpn_fact1_title">Only DNS lookups go through it</string>
+    <string name="onboarding_vpn_fact1_text">Other traffic goes around it.</string>
+    <string name="onboarding_vpn_fact2_title">Sent only to your chosen server</string>
+    <string name="onboarding_vpn_fact2_text">Nothing is sent to us.</string>
+    <string name="onboarding_vpn_fact3_title">The log stays on your phone</string>
+    <string name="onboarding_vpn_fact3_text">You can turn it off.</string>
+    <string name="onboarding_vpn_android_asks">Android will ask you to allow it.</string>
+    <string name="onboarding_server_title">Pick your main server</string>
+    <string name="onboarding_server_body">All apps use it unless you choose otherwise.</string>
+    <string name="onboarding_see_all_servers">See all servers</string>
+    <string name="onboarding_first_app_title">Give an app its own server?</string>
+    <string name="onboarding_first_app_body">For example, a family filter for a kids\' game. You can do this later too.</string>
+
+    <!-- tabs -->
+    <!-- Bottom tab -->
+    <string name="tab_home">Home</string>
+    <!-- Bottom tab -->
+    <string name="tab_apps">Apps</string>
+    <!-- Bottom tab -->
+    <string name="tab_servers">Servers</string>
+    <!-- Bottom tab: the list of recent DNS lookups -->
+    <string name="tab_log">Log</string>
+    <!-- Auto-start: Netlane switches itself on when one of the chosen apps opens -->
+    <string name="common_turns_on_with_app">Turns on when you open a chosen app</string>
+    <!-- Apps for which the user picked a server other than the default -->
+    <string name="common_apps_own_server">Apps with their own server</string>
+    <string name="common_wifi">Wi-Fi</string>
+    <string name="common_mobile_data">Mobile data</string>
+
+    <!-- home -->
+    <!-- Screen reader label for the gear button -->
+    <string name="home_settings">Settings</string>
+    <!-- Under the default server's name -->
+    <string name="home_default_used_by_all">Used by all other apps</string>
+    <!-- Under the default server's name: a rule picks this server on mobile data -->
+    <string name="home_default_on_mobile">On mobile data</string>
+    <!-- Under the default server's name: a rule picks this server on Wi-Fi -->
+    <string name="home_default_on_wifi">On Wi-Fi</string>
+    <string name="home_add_app">Add app</string>
+    <string name="home_default_server">Default server</string>
+    <!-- Screen reader label for the big power button -->
+    <string name="home_power_on_desc">Netlane is on. Turn off</string>
+    <!-- Screen reader label for the big power button -->
+    <string name="home_power_paused_desc">Netlane is paused. Resume</string>
+    <!-- Screen reader label for the big power button -->
+    <string name="home_power_off_desc">Netlane is off. Turn on</string>
+    <!-- Big word under the power button -->
+    <string name="home_state_on">On</string>
+    <!-- Big word under the power button -->
+    <string name="home_state_paused">Paused</string>
+    <!-- Big word under the power button -->
+    <string name="home_state_connecting">Connecting</string>
+    <!-- Big word under the power button -->
+    <string name="home_state_off">Off</string>
+    <!-- %1$s = time left, like 14:32 -->
+    <string name="home_paused_left">%1$s left · tap to resume</string>
+    <string name="home_waiting_first_lookup">Waiting for the first lookup</string>
+    <!-- "Private DNS" is the name of an Android setting: use the name Android shows in this language -->
+    <string name="home_apps_use_private_dns">Apps use Android\'s Private DNS</string>
+    <string name="home_apps_use_network_dns">Apps use the network\'s own DNS</string>
+    <!-- "Usage access" is the name of an Android permission: use the name Android shows in this language -->
+    <string name="home_autostart_needs_usage">Auto-start needs Usage access. See Apps.</string>
+    <string name="home_autostart_needs_vpn">Auto-start is waiting for VPN approval. See Apps.</string>
+    <string name="home_change">Change</string>
+    <!-- Button: show every app that has its own server; %1$d = how many -->
+    <string name="home_see_all">See all %1$d</string>
+    <string name="home_none_yet">None yet.</string>
+    <!-- %1$s = server name(s) that fail, %2$s = backup server in use -->
+    <string name="home_not_answering_using">%1$s isn\'t answering. Using %2$s.</string>
+    <!-- %1$s = server name(s) that fail -->
+    <string name="home_not_answering">%1$s isn\'t answering.</string>
+    <!-- "Private DNS" is the name of an Android setting -->
+    <string name="home_private_dns_blocking">Private DNS is blocking Netlane</string>
+    <!-- %1$s = the host name set in Private DNS. "Off" and "Automatic" are the choices Android shows in that setting -->
+    <string name="home_private_dns_fix">Set Private DNS (%1$s) to Off or Automatic.</string>
+    <string name="home_open_network_settings">Open network settings</string>
+
+    <!-- servers -->
+    <string name="servers_title">Servers</string>
+    <!-- "Test" is the button on each server row -->
+    <string name="servers_subtitle">Test checks speed from your phone.</string>
+    <string name="servers_add">Add</string>
+    <string name="servers_all">All servers</string>
+    <string name="servers_testing">Testing…</string>
+    <string name="servers_test_all">Test all</string>
+    <!-- Button: measure how fast this server answers -->
+    <string name="servers_test">Test</string>
+    <!-- Test result: milliseconds -->
+    <string name="servers_ms">%1$d ms</string>
+    <!-- Test result -->
+    <string name="servers_test_unknown">unknown server</string>
+    <!-- Test result: the server answered with DNS error code %1$d -->
+    <string name="servers_test_error">Error %1$d</string>
+    <!-- Test result -->
+    <string name="servers_test_no_answer">No answer</string>
+    <!-- Test result -->
+    <string name="servers_test_cant_connect">Can\'t connect</string>
+    <!-- %1$s = the server's name -->
+    <string name="servers_delete_title">Delete %1$s?</string>
+    <string name="servers_delete">Delete</string>
+    <string name="servers_delete_body">Its apps go back to the default.</string>
+    <!-- Screen reader label for the bin button; %1$s = the server's name -->
+    <string name="servers_delete_desc">Delete %1$s</string>
+    <!-- After "Test all": the fastest server from this phone -->
+    <string name="servers_fastest">Fastest here</string>
+    <!-- %1$s = server name, %2$d = milliseconds -->
+    <string name="servers_fastest_value">%1$s · %2$d ms</string>
+    <!-- Button: make the fastest server the default -->
+    <string name="servers_use_it">Use it</string>
+    <string name="servers_add_title">Add a server</string>
+    <!-- A DNS server's address (URL, host name or IP) -->
+    <string name="servers_address">Address</string>
+    <string name="servers_name_optional">Name (optional)</string>
+    <!-- NextDNS is a brand; the ID is the 6-character code of the user's NextDNS setup -->
+    <string name="servers_nextdns_id">NextDNS ID</string>
+    <string name="servers_nextdns_error">6 letters and numbers, like abc123</string>
+    <!-- my.nextdns.io is a web address and "Setup" is a page there: keep both as they are -->
+    <string name="servers_nextdns_hint">From my.nextdns.io › Setup</string>
+    <string name="servers_address_error">Not an address Netlane understands</string>
+    <!-- Keep https://, tls://, DoH and DoT as they are -->
+    <string name="servers_address_hint">https://… (DoH), tls://host or host (DoT), or IPs</string>
+    <!-- Section: a different main server on Wi-Fi or on mobile data -->
+    <string name="servers_by_network">By network</string>
+    <!-- Label: this network uses the default server -->
+    <string name="servers_main_server">Main server</string>
+
+    <!-- apps -->
+    <!-- Placeholder in the search box -->
+    <string name="common_search_apps">Search apps</string>
+    <string name="apps_title">Apps</string>
+    <string name="apps_consent_title">A server for each app</string>
+    <string name="apps_consent_body">Netlane needs your app list. It stays on your phone.</string>
+    <string name="apps_show_my_apps">Show my apps</string>
+    <string name="apps_subtitle">Tap an app to pick its server.</string>
+    <string name="apps_finding">Finding apps…</string>
+    <!-- Switch between the user's apps and system apps; %1$d = how many -->
+    <string name="apps_tab_user">Your apps · %1$d</string>
+    <!-- System apps; %1$d = how many -->
+    <string name="apps_tab_system">System · %1$d</string>
+    <!-- Button: pick one server for every app in the filtered list -->
+    <string name="apps_set_all">Set all</string>
+    <!-- %1$s = what the user typed in the search box -->
+    <string name="apps_no_match">No apps match \"%1$s\".</string>
+    <string name="apps_android_auto_note">Android Auto won\'t connect wirelessly with a VPN on, so it skips Netlane.</string>
+    <!-- %1$s = app name, %2$s = where its setting is, like "Settings › Secure DNS" -->
+    <string name="apps_own_dns_note">%1$s may skip Netlane. Set %2$s to Off or Automatic.</string>
+    <!-- Under "Not routed" -->
+    <string name="apps_not_routed_note">Uses the network\'s DNS</string>
+    <!-- Choice: stop this app's lookups -->
+    <string name="apps_block">Block</string>
+    <string name="apps_block_note">Stops its lookups. Restart the app to apply.</string>
+    <!-- %1$s = "12 lookups", %2$s = when, like "2 min. ago" -->
+    <string name="apps_row_activity">%1$s · %2$s</string>
+    <!-- When the last lookup was: less than a minute ago -->
+    <string name="apps_just_now">just now</string>
+    <string name="apps_no_lookups_24h">No lookups in the last 24 h.</string>
+    <!-- %1$s = "12 lookups", %2$s = server name, %3$s = when, like "2 min. ago" -->
+    <string name="apps_activity">Last 24 h: %1$s via %2$s, %3$s.</string>
+    <!-- Like apps_activity; %4$d = how many lookups failed -->
+    <string name="apps_activity_failed">Last 24 h: %1$s via %2$s, %3$s · %4$d failed.</string>
+    <!-- Filter chip: every group -->
+    <string name="apps_group_all">All</string>
+
+    <!-- log -->
+    <string name="log_title">Log</string>
+    <string name="log_subtitle">Last 24 hours. Numbers since switched on.</string>
+    <string name="log_clear">Clear</string>
+    <!-- Count tile: DNS lookups since Netlane was switched on -->
+    <string name="log_stat_lookups">Lookups</string>
+    <!-- Count tile: share of lookups traced to an app -->
+    <string name="log_stat_matched">Matched</string>
+    <!-- Count tile: lookups that got no answer -->
+    <string name="log_stat_failed">Failed</string>
+    <!-- A percentage, like 87% -->
+    <string name="log_percent">%1$d%%</string>
+    <string name="log_off">The log is off</string>
+    <string name="log_turn_on">Turn on</string>
+    <string name="log_empty">Nothing yet. Turn Netlane on.</string>
+    <!-- %1$s = server that answered, %2$s = the chosen server that failed -->
+    <string name="log_backup_for">%1$s (backup for %2$s)</string>
+    <!-- The answer came from Netlane's own memory, not from a server -->
+    <string name="log_cache">cache</string>
+    <!-- An unnamed DNS record type number -->
+    <string name="log_type_other">type %1$d</string>
+    <!-- DNS answer: success -->
+    <string name="log_rcode_ok">ok</string>
+    <!-- DNS answer code SERVFAIL -->
+    <string name="log_rcode_servfail">server failure</string>
+    <!-- DNS answer code NXDOMAIN -->
+    <string name="log_rcode_nxdomain">no such domain</string>
+    <!-- DNS answer code REFUSED -->
+    <string name="log_rcode_refused">refused</string>
+    <!-- Any other DNS answer code number -->
+    <string name="log_rcode_other">rcode %1$d</string>
+    <string name="log_unknown_app">Unknown app</string>
+    <string name="log_android_system">Android system</string>
+    <!-- Android's own DNS service asked; the app behind it could not be found -->
+    <string name="log_system_resolver">System resolver (app not identified)</string>
+
+    <!-- settings -->
+    <!-- Screen reader label for the back arrow -->
+    <string name="common_back">Back</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <!-- Theme choice: follow the phone. Short: the button is narrow. -->
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_section_look">Appearance</string>
+    <string name="settings_section_connection">Connection</string>
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="settings_section_file">Settings file</string>
+    <!-- Switch: turn Netlane on when the phone starts -->
+    <string name="settings_start_with_phone">Start with phone</string>
+    <string name="settings_start_with_phone_sub">After a phone restart</string>
+    <!-- Switch: start Netlane again when Android stops it -->
+    <string name="settings_auto_restart">Auto-restart</string>
+    <string name="settings_auto_restart_sub">If Android stops it</string>
+    <!-- Switch: keep the list of recent lookups -->
+    <string name="settings_keep_log">Keep a log</string>
+    <string name="settings_keep_log_sub">Stays on your phone</string>
+    <!-- Switch: use the colours Android takes from the wallpaper -->
+    <string name="settings_phone_colours">Phone colours</string>
+    <string name="settings_phone_colours_sub">Match your wallpaper</string>
+    <string name="settings_one_vpn">Only one VPN app can be on at a time.</string>
+    <string name="settings_backup_server">Backup server</string>
+    <string name="settings_backup_server_sub">If your server stops answering</string>
+    <!-- Backup server choice: no backup -->
+    <string name="settings_backup_none">None</string>
+    <!-- Under "Automatic" -->
+    <string name="settings_backup_auto_sub">Any encrypted server that works</string>
+    <!-- Toast -->
+    <string name="settings_saved">Settings saved</string>
+    <!-- Toast -->
+    <string name="settings_save_failed">Couldn\'t save</string>
+    <!-- Toast -->
+    <string name="settings_loaded">Settings loaded</string>
+    <!-- Toast: the chosen file can't be read as Netlane settings -->
+    <string name="settings_load_failed">Not a Netlane settings file</string>
+    <string name="settings_save">Save settings</string>
+    <string name="settings_save_sub">Servers and app choices, to a file</string>
+    <string name="settings_load">Load settings</string>
+    <string name="settings_load_sub">From a saved file</string>
+
+    <!-- disclosures (Google Play prominent disclosures: keep every fact, plain words) -->
+    <string name="disclosure_vpn_title">How Netlane uses Android\'s VPN</string>
+    <string name="disclosure_vpn_p1">Android only lets an app pick DNS per app through a VPN. So Netlane runs a local one on your phone and sends each app\'s lookups to the server you pick.</string>
+    <string name="disclosure_vpn_p2">It reads: the website names apps look up, and which app asked.</string>
+    <string name="disclosure_vpn_p3">It sends each lookup only to your chosen DNS server. Nothing is sent to us.</string>
+    <string name="disclosure_vpn_p4">Other traffic doesn\'t go through it. The log stays on your phone.</string>
+    <string name="disclosure_vpn_p5">Android will ask you to allow the VPN next.</string>
+    <string name="disclosure_apps_title">Netlane needs your list of apps</string>
+    <string name="disclosure_apps_p1">Netlane reads the list of installed apps so you can pick a server for each.</string>
+    <string name="disclosure_apps_p2">The list is used only on your phone and never sent anywhere.</string>
+    <!-- "Usage access" is the name of an Android permission: use the name Android shows in this language -->
+    <string name="disclosure_usage_title">Auto-start needs Usage access</string>
+    <string name="disclosure_usage_p1">Netlane checks which app is on your screen, so it can turn on when a chosen app opens and off when you leave it. It checks all the time auto-start is on, even when Netlane is closed.</string>
+    <string name="disclosure_usage_p2">It can\'t see what you do inside apps. App use is not saved and never leaves your phone.</string>
+    <string name="disclosure_usage_p3">Everything else in Netlane works without this.</string>
+    <string name="disclosure_usage_p4">Android will ask you to allow Usage access next.</string>
+    <string name="disclosure_agree">Agree</string>
+
+    <!-- parent lock -->
+    <string name="lock_locked_title">Netlane is locked</string>
+    <string name="lock_enter_pin">Enter the parent PIN.</string>
+    <string name="lock_unlock">Unlock</string>
+    <!-- Text field label -->
+    <string name="lock_pin">PIN</string>
+    <!-- %1$d = seconds left -->
+    <string name="lock_wait">Too many tries. Wait %1$d s.</string>
+    <string name="lock_wrong_pin">Wrong PIN</string>
+    <string name="lock_parent_lock">Parent lock</string>
+    <string name="lock_parent_lock_sub">A PIN for the things you choose</string>
+    <!-- Name of an Android setting: use the name Android shows in this language -->
+    <string name="lock_always_on">Always-on VPN</string>
+    <!-- ⚙ is the gear icon Android shows: keep it -->
+    <string name="lock_always_on_sub">Stronger: in Android settings, tap ⚙ next to Netlane</string>
+    <string name="lock_choose_pin">Choose a PIN</string>
+    <!-- Button: turn the parent lock on -->
+    <string name="lock_lock">Lock</string>
+    <string name="lock_choose_pin_body">4 to 8 digits. You choose below what needs it. Forgot it? Clear Netlane\'s storage in Android settings (this also clears its settings).</string>
+    <string name="lock_pin_again">PIN again</string>
+    <!-- Switch: the PIN is needed to open the app -->
+    <string name="lock_ask_open">Ask to open Netlane</string>
+    <!-- Switch: the PIN is needed to switch Netlane off -->
+    <string name="lock_ask_turn_off">Ask to turn it off</string>
+    <!-- Switch: the PIN is needed to change servers or app choices -->
+    <string name="lock_ask_change">Ask to change servers</string>
+    <!-- Dialog title -->
+    <string name="lock_parent_pin">Parent PIN</string>
+    <string name="lock_ok">OK</string>
+
+    <!-- no-VPN mode (in Settings) -->
+    <string name="settings_no_vpn">Use with another VPN</string>
+    <string name="settings_no_vpn_sub">One server for all apps, no VPN needed</string>
+    <!-- "Private DNS" is the name of an Android setting -->
+    <string name="settings_no_vpn_note">Netlane turns off. Android\'s Private DNS sends every app to the server you pick. No per-app choices or log.</string>
+    <!-- %1$s = a server host name. "Connection & sharing" is a settings page name on some phones (Xiaomi, OnePlus): use the name those phones show in this language -->
+    <string name="settings_no_vpn_copied">Copied %1$s. Find Private DNS (search for it, or on some phones Connection &amp; sharing) and paste it.</string>
+    <!-- %1$s = the host name set in Private DNS -->
+    <string name="home_private_dns_note">Netlane is off. Android\'s Private DNS is on: %1$s.</string>
+
+    <!-- auto-start -->
+    <!-- Auto-start mode: never -->
+    <string name="autostart_off">Off</string>
+    <!-- Auto-start mode -->
+    <string name="autostart_all_apps">All apps</string>
+    <string name="autostart_all_apps_sub">On in any app, off on the home screen</string>
+    <!-- "Apps" is the name of the Apps tab -->
+    <string name="autostart_own_server_sub">The ones you set in Apps</string>
+    <!-- Auto-start mode -->
+    <string name="autostart_picked">Only apps I pick</string>
+    <!-- One short word: the third of three buttons side by side (Off / All / this), said of apps -->
+    <string name="autostart_marked">Chosen</string>
+    <string name="autostart_marked_sub">Tap an app to choose it.</string>
+    <!-- %1$s = an app's name -->
+    <string name="autostart_app_sub">Turn Netlane on when %1$s opens</string>
+    <!-- Settings row -->
+    <string name="autostart_row">Auto-start (experimental)</string>
+    <string name="autostart_row_sub">On only while chosen apps are open</string>
+    <string name="autostart_title">Auto-start</string>
+    <string name="autostart_intro">Experimental. Netlane turns on when you open a chosen app, and off 10 seconds after you leave it.</string>
+    <string name="autostart_delay_note">It takes a second or two to turn on, so an app\'s first lookups may use the network\'s DNS. Android shows a notification while Netlane waits.</string>
+    <!-- "Usage access" is the name of an Android permission -->
+    <string name="autostart_needs_usage">Needs Usage access</string>
+    <string name="autostart_needs_usage_text">Find Netlane in the list and allow it.</string>
+    <string name="autostart_needs_vpn">Needs the VPN</string>
+    <string name="autostart_needs_vpn_text">Android must allow Netlane as your VPN.</string>
+    <string name="autostart_already_on">Netlane is already on, so it stays on. Turn it off to let auto-start take over. Android\'s Always-on VPN also keeps it on.</string>
+    <string name="autostart_allow">Allow</string>
+    <!-- Stands in for the Private DNS host name when Android does not give it -->
+    <string name="home_private_dns_custom">a custom server</string>
+    <string name="home_failed_background">Android did not allow Netlane to start in the background.</string>
+    <string name="home_failed_vpn">Android did not start the VPN. Open Netlane and switch it on again.</string>
+
+    <!-- notifications -->
+    <string name="notif_on_title">Netlane is on</string>
+    <string name="notif_on_text">Your DNS choices are active</string>
+    <!-- Notification button -->
+    <string name="notif_pause_15">Pause 15 min</string>
+    <!-- Notification button -->
+    <string name="notif_pause_60">Pause 1 h</string>
+    <!-- Notification button -->
+    <string name="notif_stop">Stop</string>
+    <!-- Auto-start is on and waits for a chosen app -->
+    <string name="notif_waiting_title">Netlane is waiting</string>
+    <string name="notif_waiting_other_vpn">Another VPN is on. Open Netlane to switch back.</string>
+    <string name="notif_paused_title">Netlane paused</string>
+    <!-- %1$s = a time of day, like 14:30 -->
+    <string name="notif_paused_text">Back on at %1$s</string>
+    <!-- Notification button -->
+    <string name="notif_resume">Resume</string>
+    <string name="notif_stopped_title">Android stopped Netlane</string>
+    <string name="notif_stopped_text">Tap to turn it back on.</string>
+    <!-- "Auto-restart" is the switch in Netlane's Settings (settings_auto_restart) -->
+    <string name="notif_stopped_long">Tap to turn it back on. To avoid this, turn on Auto-restart in Settings.</string>
+    <string name="notif_access_lost_title">Auto-start stopped</string>
+    <!-- "Usage access" is the name of an Android permission -->
+    <string name="notif_access_lost_text">Usage access was turned off. Tap to open Netlane.</string>
+    <!-- Notification channel name, shown in Android's notification settings -->
+    <string name="notif_channel_running">DNS protection</string>
+    <!-- Notification channel name, shown in Android's notification settings -->
+    <string name="notif_channel_alerts">Netlane stopped</string>
+
+    <!-- Counts: Android picks the item for the number (one, few, many, other...). Add the items your language needs. -->
+    <!-- %1$d = DNS lookups since Netlane was switched on, %2$d = percent traced to an app -->
+    <plurals name="home_lookups_since_on">
+        <item quantity="one">%1$d lookup since switched on · %2$d%% matched to an app</item>
+        <item quantity="other">%1$d lookups since switched on · %2$d%% matched to an app</item>
+    </plurals>
+    <!-- A count of DNS lookups -->
+    <plurals name="common_lookups">
+        <item quantity="one">%1$d lookup</item>
+        <item quantity="other">%1$d lookups</item>
+    </plurals>
+    <!-- After a search or filter -->
+    <plurals name="apps_shown">
+        <item quantity="one">%1$d app shown</item>
+        <item quantity="other">%1$d apps shown</item>
+    </plurals>
+    <!-- %1$d = installed apps, %2$d = apps with a server of their own -->
+    <plurals name="apps_on_phone">
+        <item quantity="one">%1$d app on this phone · %2$d with their own server</item>
+        <item quantity="other">%1$d apps on this phone · %2$d with their own server</item>
+    </plurals>
+    <!-- Title of the dialog that sets one server for many apps -->
+    <plurals name="apps_set_all_title">
+        <item quantity="one">All %1$d apps</item>
+        <item quantity="other">All %1$d apps</item>
+    </plurals>
+    <!-- How many apps are picked for auto-start -->
+    <plurals name="autostart_picked_count">
+        <item quantity="one">%1$d picked</item>
+        <item quantity="other">%1$d picked</item>
+    </plurals>
+
+    <!-- Settings › About, the Help page, and the Log card about apps with their own secure DNS (%1$s = app name).
+         In the help answers %1$s is the translated name of a tab or setting. -->
+    <string name="settings_section_about">About</string>
+    <string name="help_title">Help</string>
+    <string name="help_q_server">An app isn\'t using its server</string>
+    <string name="help_a_server">Close the app and open it again. A browser can have its own secure DNS: turn it off in the browser\'s settings.</string>
+    <string name="help_q_sites">Some sites don\'t open</string>
+    <string name="help_a_sites">Your server may block them or not answer. Try another server, or set a %1$s in Settings.</string>
+    <string name="help_q_stops">Netlane turns off by itself</string>
+    <string name="help_a_stops">Your phone may stop it to save battery. Turn on %1$s, and let Netlane run in the background in Android settings.</string>
+    <string name="help_q_vpn">Can I use another VPN too?</string>
+    <string name="help_a_vpn">Android allows one VPN at a time. See “%1$s” in Settings.</string>
+    <string name="help_email">Email us</string>
+    <string name="licences_title">Open-source licences</string>
+    <string name="log_skips_note">%1$s may skip Netlane by using its own secure DNS.</string>
+    <!-- Settings > About: where to leave a tip. Brand names stay as they are. -->
+    <string name="support_title">Support Netlane</string>
+    <string name="support_body">Netlane is free, with no ads or tracking. A small tip helps keep it going. Thank you!</string>
+    <string name="support_opens_in_browser">Opens in your browser</string>
+    <string name="support_kofi" translatable="false">Ko-fi</string>
+    <string name="support_paypal" translatable="false">PayPal</string>
+    <string name="support_buymeacoffee" translatable="false">Buy Me a Coffee</string>
+    <!-- Settings > Updates (GitHub build only), and Settings > About > Debug log -->
+    <string name="update_section">Updates</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_check_sub">Once a day, on GitHub</string>
+    <string name="update_check_now">Check now</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">You have the latest version</string>
+    <string name="update_check_failed">Couldn\'t check. Try again later.</string>
+    <string name="update_available">Netlane %1$s is available</string>
+    <string name="update_button">Update</string>
+    <string name="update_downloading">Downloading… %1$s</string>
+    <string name="update_installing">Installing…</string>
+    <string name="update_failed">Couldn\'t update. Try again later.</string>
+    <string name="update_notif_text">Tap to update</string>
+    <string name="debug_title">Debug log</string>
+    <string name="debug_switch_sub">Turn it on, repeat the problem, then share the log</string>
+    <string name="debug_privacy">The log includes app names, but never the sites they look up.</string>
+    <string name="debug_share">Share</string>
+    <string name="debug_save">Save to a file</string>
+    <string name="debug_saved">Log saved</string>
+    <string name="debug_delete">Delete</string>
+    <string name="debug_empty">The log is empty</string>
+</resources>

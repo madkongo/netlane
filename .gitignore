@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+dist/
+.gstack/
+.DS_Store
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+graphify-out/

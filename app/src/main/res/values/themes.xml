@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose draws every screen; this only has to be an AppCompat theme (MainActivity is an AppCompatActivity, for
+         the per-app language on Android 11 and 12) with no action bar, like the Theme.Material.Light.NoActionBar before. -->
+    <style name="Theme.Netlane" parent="Theme.AppCompat.Light.NoActionBar" />
+</resources>
