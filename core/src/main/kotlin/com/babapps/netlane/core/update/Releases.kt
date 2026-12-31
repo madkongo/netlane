@@ -46,7 +46,8 @@ object Releases {
         val version = answer.tag.removePrefix("v")
         if (answer.draft || answer.prerelease || !VERSION.matches(version)) return null
         val apk = answer.assets.singleOrNull { it.name.endsWith(".apk") } ?: return null
-        if (!apk.url.startsWith(downloads) || apk.size !in 1..MAX_APK_BYTES) return null
+        // GitHub ignores capitals in a repo's name and answers with its current spelling, which a rename can change.
+        if (!apk.url.startsWith(downloads, ignoreCase = true) || apk.size !in 1..MAX_APK_BYTES) return null
         val sha = apk.digest?.takeIf { it.startsWith(SHA_PREFIX) }?.removePrefix(SHA_PREFIX)?.lowercase()?.takeIf(SHA_256::matches)
         return Release(version, apk.url, apk.size, sha)
     }

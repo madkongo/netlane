@@ -33,9 +33,16 @@ class ReleasesTest {
     }
 
     @Test
+    fun `GitHub's own spelling of the repo is accepted, whatever its capitals`() {
+        val url = "https://github.com/madkongo/NetLane/releases/download/v0.9.7/Netlane.apk"
+        assertEquals(url, Releases.parse(answer(url = url), downloads)?.apkUrl)
+    }
+
+    @Test
     fun `an APK from anywhere else is refused`() {
         assertNull(Releases.parse(answer(url = "https://example.com/Netlane.apk"), downloads))
         assertNull(Releases.parse(answer(url = "http://github.com/madkongo/netlane/releases/download/a.apk"), downloads))
+        assertNull(Releases.parse(answer(url = "https://github.com/madkongo/NetLane-copy/releases/download/a.apk"), downloads))
     }
 
     @Test
