@@ -147,6 +147,7 @@ object Updates {
         AppGraph.scope.launch(Dispatchers.IO) {
             busy.lock()
             var release = found
+            AppLog.i(TAG, "Update tapped for ${found.version}")
             val apk = File(File(app.cacheDir, "update").apply { mkdirs() }, "netlane.apk")
             try {
                 current.value = UpdateState.Downloading(release, 0)
@@ -160,6 +161,7 @@ object Updates {
                 download(release, apk)
                 val refusal = ApkCheck.refusal(app, apk)
                 if (refusal != null) throw IOException("the APK was refused: $refusal")
+                AppLog.i(TAG, "downloaded and checked, handing it to Android's installer")
                 current.value = UpdateState.Installing(release)
                 ApkInstaller.install(app, apk)
             } catch (e: IOException) {

@@ -10,8 +10,12 @@ object BuiltInServers {
     /** Backup setting meaning "any encrypted server that answers", for networks that block some servers. */
     const val AUTO_BACKUP = "auto"
 
-    /** For the debug log: a server the user added is only "custom", as its id can come from a file they loaded. */
-    fun idForLog(id: String): String = if (id == AUTO_BACKUP || id == RuleBook.BLOCKED || all.any { it.id == id }) id else "custom"
+    /** For the debug log: a server the user added is only a number in their list ([own]), as its id can come from a file they loaded. */
+    fun idForLog(id: String, own: List<ServerProfile> = emptyList()): String {
+        if (id == AUTO_BACKUP || id == RuleBook.BLOCKED || all.any { it.id == id }) return id
+        val place = own.indexOfFirst { it.id == id }
+        return if (place < 0) "custom" else "custom#${place + 1}"
+    }
 
     /**
      * Servers that were once built in and no longer exist, and what saved settings move to. Mullvad closed its public

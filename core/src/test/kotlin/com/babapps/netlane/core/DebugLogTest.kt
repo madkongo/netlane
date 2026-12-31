@@ -17,6 +17,7 @@ import javax.net.ssl.SSLPeerUnverifiedException
 class DebugLogTest {
     @TempDir
     lateinit var dir: File
+    private fun profile(id: String) = BuiltInServers.all.first().copy(id = id)
     private val file by lazy { File(dir, "debug.log") }
 
     @Test
@@ -35,6 +36,17 @@ class DebugLogTest {
         assertTrue(file.length() <= 2_000)
         assertTrue(lines.last().endsWith("line 499"))
         assertTrue(lines.all { Regex("""\d\d-\d\d \S+ I line \d+""").matches(it) })
+    }
+
+    @Test
+    fun `lookups are dropped before anything else`() {
+        val log = DebugLog(file, maxBytes = 20_000)
+        log.add('W', "switched off", IOException("why"))
+        repeat(5_000) { log.add('D', "lookup $it") }
+        val text = log.read()
+        assertTrue(text.contains("W switched off\njava.io.IOException: why\n    at "))
+        assertTrue(text.trimEnd().endsWith("lookup 4999") && !text.contains("lookup 0\n"))
+        assertTrue(file.length() <= 20_000)
     }
 
     @Test
@@ -115,5 +127,7 @@ class DebugLogTest {
     fun `only built-in servers are named`() {
         assertEquals("quad9", BuiltInServers.idForLog("quad9"))
         assertEquals("custom", BuiltInServers.idForLog("nas.home"))
+        val own = listOf(profile("a.home"), profile("nas.home"))
+        assertEquals("custom#2", BuiltInServers.idForLog("nas.home", own))
     }
 }

@@ -4,6 +4,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import com.babapps.netlane.BuildConfig
+import com.babapps.netlane.core.model.AppConfig
+import com.babapps.netlane.core.model.BuiltInServers
+import com.babapps.netlane.core.store.ConfigLog
 import com.babapps.netlane.core.store.QueryLog
 import com.babapps.netlane.diag.AppLog
 import com.babapps.netlane.update.Updates
@@ -12,6 +16,7 @@ import com.babapps.netlane.core.upstream.UpstreamRegistry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.io.File
@@ -46,7 +51,10 @@ object AppGraph {
         AppLog.init(app)
         config = ConfigStore(File(app.filesDir, "config.json"), scope, phoneKey(app))
         AppLog.isOn = config.config.value.debugLog
-        scope.launch { config.config.collect { AppLog.isOn = it.debugLog } }
+        AppLog.i("Netlane", "process started: ${BuildConfig.VERSION_NAME}, phone up ${android.os.SystemClock.elapsedRealtime() / 60_000} min")
+        val atStart = config.config.value
+        scope.launch { followSettings(atStart) }
+        scope.launch { health.down.drop(1).collect { AppLog.i("Netlane", "servers not answering: ${it.map(::serverForLog)}") } }
         catalog = AppCatalog(app.packageManager, File(app.cacheDir, "apps.json"), scope)
         catalog.preload()
         networks = NetworkWatcher(app.getSystemService(android.net.ConnectivityManager::class.java))
@@ -54,6 +62,20 @@ object AppGraph {
         scope.launch { config.config.collect { upstreams.update(it.allProfiles) } }
         watchPackages(app)
         Updates.start(app)
+    }
+
+    /** A built-in server by name, the user's own as "custom#1", "custom#2"... */
+    fun serverForLog(id: String): String = BuiltInServers.idForLog(id, config.config.value.customProfiles)
+
+    private suspend fun followSettings(atStart: AppConfig) {
+        var before = atStart
+        config.config.collect { now ->
+            val turnedOn = now.debugLog && !AppLog.isOn
+            AppLog.isOn = now.debugLog
+            if (turnedOn) AppLog.i("Netlane", "debug log switched on, ${BuildConfig.VERSION_NAME}")
+            ConfigLog.changes(before, now).forEach { AppLog.note("settings", it) }
+            before = now
+        }
     }
 
     /** uid → package answers go stale when apps are installed or removed. */
@@ -83,7 +105,7 @@ private fun phoneKey(app: android.content.Context): String {
         file.takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
             ?: java.util.UUID.randomUUID().toString().also { file.writeText(it) }
     } catch (e: java.io.IOException) {
-        com.babapps.netlane.diag.AppLog.w("Netlane", "phone key unavailable", e)
+        AppLog.problem("phone key unavailable, so the settings count as another phone's", e)
         "unknown"
     }
 }

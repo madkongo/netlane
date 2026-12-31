@@ -6,6 +6,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import com.babapps.netlane.core.model.CurrentNetwork
+import com.babapps.netlane.diag.AppLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,9 +19,10 @@ import kotlinx.coroutines.flow.asStateFlow
  * the one Android itself prefers: validated Wi-Fi, then mobile data, then anything else.
  */
 class NetworkWatcher(cm: ConnectivityManager) {
-    private data class Seen(val caps: NetworkCapabilities? = null, val dns: List<String> = emptyList())
+    private data class Seen(val caps: NetworkCapabilities? = null, val dns: List<String> = emptyList(), val privateDns: String = "off")
 
     private val seen = HashMap<Network, Seen>()
+    private var lastLogged = ""
     private val state = MutableStateFlow(CurrentNetwork.OTHER)
     private val dns = MutableStateFlow<List<String>>(emptyList())
     val network: StateFlow<CurrentNetwork> = state.asStateFlow()
@@ -40,7 +42,7 @@ class NetworkWatcher(cm: ConnectivityManager) {
         try {
             current?.bindSocket(socket)
         } catch (e: java.io.IOException) {
-            com.babapps.netlane.diag.AppLog.w("Netlane", "could not bind to network", e)
+            AppLog.w("Netlane", "could not bind to network", e)
         }
     }
 
@@ -54,7 +56,10 @@ class NetworkWatcher(cm: ConnectivityManager) {
                 change(network) { it.copy(caps = caps) }
 
             override fun onLinkPropertiesChanged(network: Network, props: LinkProperties) =
-                change(network) { it.copy(dns = props.dnsServers.mapNotNull { a -> a.hostAddress }) }
+                change(network) {
+                    val privateDns = if (props.privateDnsServerName != null) "by hand" else if (props.isPrivateDnsActive) "automatic" else "off"
+                    it.copy(dns = props.dnsServers.mapNotNull { a -> a.hostAddress }, privateDns = privateDns)
+                }
 
             override fun onLost(network: Network) = change(network) { null }
         })
@@ -75,6 +80,25 @@ class NetworkWatcher(cm: ConnectivityManager) {
             else -> CurrentNetwork.OTHER
         }
         dns.value = bestSeen?.dns.orEmpty()
+        val now = describe(top?.key, bestSeen)
+        if (now != lastLogged) AppLog.i("network", now)
+        lastLogged = now
+    }
+
+    /** For the debug log: no addresses, no Wi-Fi name. */
+    @Synchronized
+    fun describe(): String = describe(best.value, seen[best.value])
+
+    private fun describe(network: Network?, s: Seen?): String {
+        val caps = s?.caps ?: return "none"
+        val kind = when {
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile data"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+            else -> "other"
+        }
+        return "$kind #$network internet=${caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)} " +
+            "signInPage=${caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL)} dnsServers=${s.dns.size} privateDns=${s.privateDns}"
     }
 
     private fun rank(s: Seen): Int {

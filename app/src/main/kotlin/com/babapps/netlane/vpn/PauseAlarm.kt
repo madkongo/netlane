@@ -19,7 +19,7 @@ object PauseAlarm {
     private fun intent(context: Context): PendingIntent = PendingIntent.getForegroundService(
         context,
         REQUEST_CODE,
-        Intent(context, TunnelKeeperService::class.java).setAction(TunnelKeeperService.ACTION_RESUME),
+        Intent(context, TunnelKeeperService::class.java).setAction(TunnelKeeperService.ACTION_PAUSE_OVER),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 

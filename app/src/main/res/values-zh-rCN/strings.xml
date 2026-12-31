@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">查看所有服务器</string>
     <string name="onboarding_first_app_title">要为某个应用单独选服务器吗？</string>
     <string name="onboarding_first_app_body">比如给孩子的游戏用家庭过滤。以后再设置也可以。</string>
+    <string name="onboarding_autostart">可选：Netlane 可以仅在所选应用打开时开启。在“应用”中设置。</string>
     <string name="tab_home">首页</string>
     <string name="tab_apps">应用</string>
     <string name="tab_servers">服务器</string>

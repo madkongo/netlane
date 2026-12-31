@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.InetAddress
 
@@ -56,7 +57,10 @@ class DnsVpnService : VpnService() {
             return START_NOT_STICKY
         }
         // Started by Android itself (always-on VPN): treat as switched on, and make sure the keeper holds the notification.
-        if (intent?.action == SERVICE_INTERFACE) TunnelKeeperService.ensureRunning(this)
+        if (intent?.action == SERVICE_INTERFACE) {
+            AppLog.i(TAG, "started by Android: alwaysOn=$isAlwaysOn blockWithoutVpn=$isLockdownEnabled")
+            TunnelKeeperService.ensureRunning(this)
+        }
         // Auto-start leaves the user's own switch off: that is how Netlane knows to turn off again after the app.
         val isAuto = intent?.action == ACTION_AUTO_START
         if (!isAuto && !AppGraph.config.config.value.enabled) AppGraph.config.update { it.copy(enabled = true) }
@@ -82,6 +86,8 @@ class DnsVpnService : VpnService() {
     }
 
     private fun establish(bypass: Set<String>, fresh: Boolean = false) {
+        // Whoever asked for this start wants Netlane on: take over from another VPN. Not for a mere change of settings.
+        if (tunnel == null && prepare(this) != null) AppLog.w(TAG, "Android wants the user's approval first")
         if (fresh) {
             loop?.stop()
             loop = null
@@ -120,9 +126,11 @@ class DnsVpnService : VpnService() {
             null
         }
         if (pfd == null) {
+            AppLog.w(TAG, "Android gave no tunnel: approved=${VpnAccess.isApproved(this)}")
             fail(com.babapps.netlane.R.string.home_failed_vpn)
             return
         }
+        AppLog.i(TAG, "tunnel made: leftOut=${bypass.size} again=${loop != null || fresh} alwaysOn=$isAlwaysOn blockWithoutVpn=$isLockdownEnabled")
         val old = loop
         val oldTunnel = tunnel
         loop = TunnelLoop(pfd, engine, UidLookup(getSystemService(ConnectivityManager::class.java)), AppGraph.catalog, DNS_ADDRESSES) { event ->
@@ -190,17 +198,23 @@ class DnsVpnService : VpnService() {
 
     /** The user switched VPN off in Settings, or another VPN app took over. */
     override fun onRevoke() {
+        AppLog.w(TAG, "Android took the VPN away")
+        val app = applicationContext
+        AppGraph.scope.launch {
+            delay(SETTLE_MS) // the other VPN, if that is the reason, needs a moment to come up
+            AppLog.i(TAG, "after that: approved=${VpnAccess.isApproved(app)} anotherVpn=${VpnAccess.isAnotherOn(app)}")
+            TunnelControl.syncAutoStart(app) // auto-start waits again; any earlier, and it could take the VPN straight back
+        }
         shutDown()
         if (TunnelKeeperService.isWatching) return
-        // Parent lock: switched off from Android's VPN settings, but Netlane is still the approved VPN, so it comes
-        // straight back. If another VPN app took over, Android won't allow that, and Netlane stays off.
-        if (AppGraph.config.config.value.locksTurnOff && TunnelControl.isPrepared(this)) {
+        // Parent lock: switched off from Android's VPN settings, or by turning on another VPN app. While Netlane is still
+        // approved it comes straight back, or the lock would be easy to get around.
+        if (AppGraph.config.config.value.locksTurnOff && VpnAccess.isApproved(this)) {
             AppLog.i(TAG, "revoked while parent-locked; starting again")
             TunnelControl.start(this)
             return
         }
         AppGraph.config.update { it.copy(enabled = false) }
-        TunnelControl.syncAutoStart(this) // switched off by hand in Android's settings: auto-start waits again
     }
 
     override fun onDestroy() {
@@ -217,8 +231,9 @@ class DnsVpnService : VpnService() {
         const val ACTION_AUTO_START = "com.babapps.netlane.AUTO_START"
         const val ACTION_PAUSE = "com.babapps.netlane.PAUSE"
         private const val TAG = "Netlane"
+        private const val SETTLE_MS = 3_000L
         private const val MTU = 1500
-        private const val TUN_V4 = "10.215.53.1"
+        internal const val TUN_V4 = "10.215.53.1"
         private const val DNS_V4 = "10.215.53.53"
         private const val TUN_V6 = "fd53:babe::1"
         private const val DNS_V6 = "fd53:babe::53"

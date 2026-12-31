@@ -13,7 +13,7 @@ import java.util.concurrent.TimeoutException
 
 /**
  * The debug log the user can switch on, then share. Written on its own thread, so the tunnel never waits for the disk.
- * When the file passes [maxBytes] the older half is dropped. It never holds the names of sites: see [scrub].
+ * When the file passes [maxBytes] the older half loses its lookups. It never holds the names of sites: see [scrub].
  */
 class DebugLog(
     private val file: File,
@@ -43,7 +43,16 @@ class DebugLog(
     private fun dropOlderHalf() {
         val text = file.readText()
         val cut = text.indexOf('\n', text.length / 2)
-        file.writeText(if (cut < 0) "" else text.substring(cut + 1))
+        if (cut < 0) return file.writeText("")
+        file.writeText(importantOnly(text.substring(0, cut + 1)) + text.substring(cut + 1))
+    }
+
+    /** Lookups fill the file within hours; what turned Netlane on or off days ago must still be there. */
+    private fun importantOnly(older: String): String {
+        var room = maxBytes / IMPORTANT_SHARE
+        return older.split(ENTRY_START).filter { it.getOrNull(LEVEL_AT)?.let { level -> level != LOOKUP } == true }
+            .takeLastWhile { entry -> (room - entry.toByteArray().size).also { room = it } >= 0 }
+            .joinToString("")
     }
 
     /** Everything written so far. Waits for lines on their way to the file, so call it off the main thread. */
@@ -71,6 +80,11 @@ class DebugLog(
     companion object {
         private val STAMP = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss.SSS")
         private const val MAX_FRAMES = 40
+
+        /** The level of a lookup: the first lines to go. */
+        const val LOOKUP = 'D'
+        private const val LEVEL_AT = 19 // right after the time
+        private const val IMPORTANT_SHARE = 4
         private const val MAX_CAUSES = 5
         private const val HIDDEN = "[hidden]"
         private val URL = Regex("""\w+://\S+""")

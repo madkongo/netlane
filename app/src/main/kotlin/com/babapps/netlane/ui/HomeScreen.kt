@@ -80,6 +80,7 @@ import com.babapps.netlane.update.UpdatePrompt
 import com.babapps.netlane.vpn.ForegroundApp
 import com.babapps.netlane.vpn.PrivateDnsCheck
 import com.babapps.netlane.vpn.TunnelControl
+import com.babapps.netlane.vpn.VpnAccess
 import com.babapps.netlane.vpn.TunnelStatus
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
@@ -300,7 +301,7 @@ private fun StatusLine(status: TunnelStatus, total: Int, identifiedPercent: Int,
 @androidx.annotation.StringRes
 private fun autoStartText(context: android.content.Context): Int = when {
     !ForegroundApp.isAllowed(context) -> R.string.home_autostart_needs_usage
-    !TunnelControl.isPrepared(context) -> R.string.home_autostart_needs_vpn
+    !VpnAccess.isApproved(context) -> R.string.home_autostart_needs_vpn
     else -> R.string.common_turns_on_with_app
 }
 

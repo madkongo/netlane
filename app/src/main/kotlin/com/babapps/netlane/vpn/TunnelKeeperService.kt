@@ -47,6 +47,8 @@ class TunnelKeeperService : Service() {
         AppGraph.init(this)
         val fromNotification = intent?.getBooleanExtra(EXTRA_FROM_NOTIFICATION, false) == true
         val locked = AppGraph.config.config.value.locksTurnOff
+        val asked = if (intent == null) "restarted by Android" else intent.action?.substringAfterLast('.') ?: "start"
+        AppLog.i(TAG, "keeper: $asked${if (fromNotification) " from the notification" else ""}")
         if (fromNotification && locked && intent?.action in setOf(ACTION_STOP, ACTION_PAUSE)) {
             // An older notification's button, from before the parent lock was turned on.
             TunnelNotifications.refreshRunning(this)
@@ -67,6 +69,7 @@ class TunnelKeeperService : Service() {
                 stopEverything()
                 return START_NOT_STICKY
             }
+            ACTION_PAUSE_OVER -> return pauseOver()
             ACTION_PAUSE -> return pause(intent.getLongExtra(EXTRA_PAUSE_MS, DEFAULT_PAUSE_MS))
             null -> return if (intent == null) restartedAfterDeath() else startTunnel()
             else -> return startTunnel() // ACTION_RESUME, and a plain start from the app, tile or boot
@@ -85,12 +88,13 @@ class TunnelKeeperService : Service() {
     }
 
     private fun canWatch(): Boolean =
-        AppGraph.config.config.value.autoStartActive && TunnelControl.isPrepared(this) && ForegroundApp.isAllowed(this)
+        AppGraph.config.config.value.autoStartActive && VpnAccess.isApproved(this) && ForegroundApp.isAllowed(this)
 
     /** Auto-start: stay in the foreground, tunnel down, until a chosen app is opened. */
     private fun watch(): Int {
         if (!goForeground(TunnelNotifications.waiting(this))) return START_NOT_STICKY
         if (!canWatch()) { // settings changed since we were asked
+            AppLog.i(TAG, "auto-start: can't watch, approved=${VpnAccess.isApproved(this)} usageAccess=${ForegroundApp.isAllowed(this)}")
             stopWatchingForGood()
             return START_NOT_STICKY
         }
@@ -102,14 +106,12 @@ class TunnelKeeperService : Service() {
     }
 
     private fun autoStart() {
-        if (!TunnelControl.isPrepared(this)) {
-            // Another VPN app has taken over; Android needs the user's approval again before ours can start.
+        if (!TunnelControl.mayStart(this)) { // the other VPN is the user's choice
             AppLog.i(TAG, "auto-start: another VPN is in charge")
             showAutoStartState(TunnelStatus.Stopped)
             watcher.hold()
             return
         }
-        AppLog.i(TAG, "auto-start: a chosen app is open")
         startService(Intent(this, DnsVpnService::class.java).setAction(DnsVpnService.ACTION_AUTO_START))
     }
 
@@ -123,7 +125,7 @@ class TunnelKeeperService : Service() {
         val notification = if (status is TunnelStatus.Running) {
             TunnelNotifications.running(this)
         } else {
-            TunnelNotifications.waiting(this, anotherVpn = !TunnelControl.isPrepared(this))
+            TunnelNotifications.waiting(this, anotherVpn = VpnAccess.isAnotherOn(this))
         }
         TunnelNotifications.post(this, notification)
     }
@@ -142,6 +144,7 @@ class TunnelKeeperService : Service() {
 
     /** Usage access was switched off in Android's settings: say so, or Netlane would just silently stop turning on. */
     private fun accessLost() {
+        AppLog.w(TAG, "auto-start: usage access is gone")
         stopWatchingForGood()
         TunnelNotifications.postAccessLost(this)
     }
@@ -194,13 +197,28 @@ class TunnelKeeperService : Service() {
 
     private fun resumeIfDue() {
         val config = AppGraph.config.config.value
-        if (config.enabled && config.pausedUntilMs != 0L && !config.isPaused(System.currentTimeMillis())) startTunnel()
+        if (config.enabled && config.pausedUntilMs != 0L && !config.isPaused(System.currentTimeMillis())) {
+            pauseOver()
+        }
+    }
+
+    private fun pauseOver(): Int {
+        val isLocked = AppGraph.config.config.value.locksTurnOff
+        val anotherVpn = VpnAccess.isAnotherOn(this)
+        AppLog.i(TAG, "the pause is over, anotherVpn=$anotherVpn")
+        if (!anotherVpn || isLocked) return startTunnel()
+        // The user turned on another VPN during the pause: leave it on.
+        stopPauseTimers()
+        AppGraph.config.update { it.copy(enabled = false, pausedUntilMs = 0) }
+        if (canWatch()) return watch()
+        if (goForeground()) stopEverything() // Android wants to see the notification once, even for this
+        return START_NOT_STICKY
     }
 
     /** Also called when the language is changed in Android's own settings, where our picker isn't involved. */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
-        TunnelNotifications.refreshLanguage(this)
+        TunnelNotifications.refreshOngoing(this)
     }
 
     override fun onDestroy() {
@@ -228,10 +246,10 @@ class TunnelKeeperService : Service() {
             return START_NOT_STICKY
         }
         // Paused by the user: keep the pause, or end it now if its time already passed while we were dead.
-        if (config.pausedUntilMs != 0L && TunnelControl.isPrepared(this)) {
-            return if (config.isPaused(System.currentTimeMillis())) pause(config.pausedUntilMs - System.currentTimeMillis()) else startTunnel()
+        if (config.pausedUntilMs != 0L && VpnAccess.isApproved(this)) {
+            return if (config.isPaused(System.currentTimeMillis())) pause(config.pausedUntilMs - System.currentTimeMillis()) else pauseOver()
         }
-        if (config.restartsAfterDeath && TunnelControl.isPrepared(this) && goForeground()) {
+        if (config.restartsAfterDeath && TunnelControl.mayStart(this) && goForeground()) {
             startService(Intent(this, DnsVpnService::class.java))
             return START_STICKY
         }
@@ -277,6 +295,7 @@ class TunnelKeeperService : Service() {
         const val ACTION_STOP = "com.babapps.netlane.KEEPER_STOP"
         const val ACTION_PAUSE = "com.babapps.netlane.KEEPER_PAUSE"
         const val ACTION_RESUME = "com.babapps.netlane.KEEPER_RESUME"
+        const val ACTION_PAUSE_OVER = "com.babapps.netlane.KEEPER_PAUSE_OVER"
         const val ACTION_WATCH = "com.babapps.netlane.KEEPER_WATCH"
         const val EXTRA_PAUSE_MS = "pauseMs"
         const val EXTRA_FROM_NOTIFICATION = "fromNotification"

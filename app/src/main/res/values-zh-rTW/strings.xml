@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">查看所有伺服器</string>
     <string name="onboarding_first_app_title">要替某個 App 另選伺服器嗎？</string>
     <string name="onboarding_first_app_body">例如讓孩子的遊戲使用家庭過濾。之後再設定也可以。</string>
+    <string name="onboarding_autostart">選用：Netlane 可以只在所選 App 開啟時啟用。請在「App」中設定。</string>
     <string name="tab_home">首頁</string>
     <string name="tab_apps">App</string>
     <string name="tab_servers">伺服器</string>

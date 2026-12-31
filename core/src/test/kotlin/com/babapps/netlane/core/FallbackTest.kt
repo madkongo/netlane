@@ -51,6 +51,18 @@ class FallbackTest {
     }
 
     @Test
+    fun `the debug log says why the backup answered`() = runBlocking {
+        val engine = engine()
+        val first = engine.resolve(query(1), 10_100, listOf("com.app"))!!
+        assertEquals("java.io.IOException: blocked", first.event.errorKind)
+        repeat(3) { engine.resolve(query(it + 2), 10_100, listOf("com.app")) }
+        assertEquals("marked down", engine.resolve(query(9), 10_100, listOf("com.app"))!!.event.errorKind)
+        cloudflare.fail = false
+        health.reset()
+        assertNull(engine.resolve(query(10), 10_100, listOf("com.app"))!!.event.errorKind)
+    }
+
+    @Test
     fun `apps with their own server also fall back to the backup`() = runBlocking {
         val r = engine(rules = mapOf("com.kid" to AppChoice.UseProfile("cloudflare-family")))
             .resolve(query(1), 10_200, listOf("com.kid"))!!

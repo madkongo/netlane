@@ -25,7 +25,7 @@ data class QueryEvent(
     val error: String?,
     /** Set when [profileId] answered because this server (the app's choice) was failing. */
     val backupFor: String? = null,
-    /** [error] for the debug log: never names a server. Not stored. */
+    /** [error] for the debug log, or why [backupFor] was passed over: never names a server. Not stored. */
     val errorKind: String? = null,
 )
 
@@ -81,15 +81,21 @@ class DnsEngine(
         val backups = book.backupsFor(primary).filter { upstreamFor(it) != null }
         val first = if (health.isDown(primary)) backups.firstOrNull { !health.isDown(it) } ?: primary else primary
         val attempt = tryServer(first, query, question)
-        if (attempt.answer != null || attempt.timedOut) return attempt.outcome(cacheKey = profileId)
-        val second = backups.firstOrNull { it != first && !health.isDown(it) } ?: return attempt.outcome(cacheKey = profileId)
-        return tryServer(second, query, question).outcome(cacheKey = profileId)
+        val passedOver = when {
+            primary != profileId -> "can't be used"
+            first != primary -> "marked down"
+            else -> null
+        }
+        if (attempt.answer != null || attempt.timedOut) return attempt.outcome(cacheKey = profileId, passedOver)
+        val second = backups.firstOrNull { it != first && !health.isDown(it) } ?: return attempt.outcome(cacheKey = profileId, passedOver)
+        return tryServer(second, query, question).outcome(cacheKey = profileId, attempt.errorKind)
     }
 
     private inner class Attempt(val serverId: String, val answer: ByteArray?, val error: String?, val timedOut: Boolean, val errorKind: String? = error) {
-        fun outcome(cacheKey: String): Outcome {
+        /** [passedOver]: what was wrong with the server before this one. */
+        fun outcome(cacheKey: String, passedOver: String?): Outcome {
             answer?.let { a -> cache.put(cacheKey, DnsWire.question(a) ?: return@let, a) }
-            return Outcome(answer, serverId, error, errorKind)
+            return Outcome(answer, serverId, error, listOfNotNull(passedOver, errorKind).joinToString(", then ").ifEmpty { null })
         }
     }
 

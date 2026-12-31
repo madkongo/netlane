@@ -165,11 +165,13 @@ private suspend fun tryOnce(profileId: String): TryResult = withContext(Dispatch
     try {
         val answer = withTimeout(TEST_TIMEOUT_MS) { upstream.exchange(query) }
         val ms = (System.nanoTime() - started) / 1_000_000
+        com.babapps.netlane.diag.AppLog.i("Netlane", "test ${AppGraph.serverForLog(profileId)}: $ms ms rcode=${DnsWire.rcode(answer)}")
         if (DnsWire.rcode(answer) == DnsWire.RCODE_NOERROR) TryResult.Ok(ms) else TryResult.Failed(TestResult.Failed(R.string.servers_test_error, DnsWire.rcode(answer)))
     } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+        com.babapps.netlane.diag.AppLog.w("Netlane", "test ${AppGraph.serverForLog(profileId)}: no answer")
         TryResult.Failed(TestResult.Failed(R.string.servers_test_no_answer))
     } catch (e: Exception) {
-        com.babapps.netlane.diag.AppLog.w("Netlane", "test ${BuiltInServers.idForLog(profileId)} failed", e)
+        com.babapps.netlane.diag.AppLog.w("Netlane", "test ${AppGraph.serverForLog(profileId)} failed", e)
         TryResult.Failed(TestResult.Failed(R.string.servers_test_cant_connect))
     }
 }

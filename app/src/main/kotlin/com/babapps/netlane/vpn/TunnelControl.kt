@@ -2,12 +2,13 @@ package com.babapps.netlane.vpn
 
 import com.babapps.netlane.core.model.LeftOnAction
 import com.babapps.netlane.core.model.leftOnAction
+import com.babapps.netlane.core.model.locksTurnOff
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.VpnService
 import android.service.quicksettings.TileService
 import com.babapps.netlane.core.model.autoStartActive
+import com.babapps.netlane.diag.AppLog
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,8 +29,12 @@ object TunnelControl {
     val status: StateFlow<TunnelStatus> = state.asStateFlow()
     val isRunning: Boolean get() = state.value is TunnelStatus.Running
 
-    /** True when the user has already approved this app as their VPN, so it can start without a dialog. */
-    fun isPrepared(context: Context): Boolean = VpnService.prepare(context) == null
+    /**
+     * Netlane may start by itself: the user approved it as their VPN, and no other VPN is on. With a parent lock it may
+     * take over from another VPN, or the lock would be easy to get around. Only looks.
+     */
+    fun mayStart(context: Context): Boolean = VpnAccess.isApproved(context) &&
+        (com.babapps.netlane.data.AppGraph.config.config.value.locksTurnOff || !VpnAccess.isAnotherOn(context))
 
     /** False if Android refused (e.g. a start from the background it doesn't allow). */
     fun start(context: Context): Boolean = startKeeper(context, action = null)
@@ -39,7 +44,7 @@ object TunnelControl {
         hasAskedToStart = true
         true
     } catch (e: IllegalStateException) { // ForegroundServiceStartNotAllowedException on Android 12+
-        com.babapps.netlane.diag.AppLog.w("Netlane", "Android refused to start Netlane", e)
+        AppLog.w("Netlane", "Android refused to start Netlane", e)
         false
     }
 
@@ -47,7 +52,7 @@ object TunnelControl {
     fun resumeIfPauseOver(context: Context) {
         val config = com.babapps.netlane.data.AppGraph.config.config.value
         val over = config.enabled && config.pausedUntilMs != 0L && config.pausedUntilMs <= System.currentTimeMillis()
-        if (over && isPrepared(context)) start(context)
+        if (over && mayStart(context)) start(context)
     }
 
     private var hasCheckedLeftOn = false
@@ -65,7 +70,10 @@ object TunnelControl {
         hasCheckedLeftOn = true
         val config = com.babapps.netlane.data.AppGraph.config.config.value
         val isUpOrStarting = hasAskedToStart || TunnelKeeperService.isAlive || state.value !is TunnelStatus.Stopped
-        when (config.leftOnAction(System.currentTimeMillis(), isUpOrStarting, isPrepared(context), takeUpdate(context))) {
+        val isAfterUpdate = takeUpdate(context)
+        val action = config.leftOnAction(System.currentTimeMillis(), isUpOrStarting, mayStart(context), isAfterUpdate)
+        if (action != LeftOnAction.None) AppLog.i("Netlane", "opened, on but not running: $action (after an update: $isAfterUpdate)")
+        when (action) {
             LeftOnAction.None -> Unit
             LeftOnAction.Start -> if (!start(context)) switchOff()
             LeftOnAction.TurnOff -> switchOff()
@@ -96,12 +104,20 @@ object TunnelControl {
     fun syncAutoStart(context: Context) {
         val config = com.babapps.netlane.data.AppGraph.config.config.value
         if (config.enabled) return
-        val watch = config.autoStartActive && isPrepared(context) && ForegroundApp.isAllowed(context)
-        if (watch == TunnelKeeperService.isWatching) return
+        val watch = config.autoStartActive && VpnAccess.isApproved(context) && ForegroundApp.isAllowed(context)
+        if (watch == TunnelKeeperService.isWatching) {
+            if (watch) TunnelNotifications.refreshOngoing(context) // another VPN may have come or gone
+            return
+        }
         if (watch) startKeeper(context, TunnelKeeperService.ACTION_WATCH) else stop(context)
     }
 
     internal fun report(context: Context, status: TunnelStatus) {
+        val before = state.value
+        if (before.javaClass != status.javaClass) {
+            val why = if (status is TunnelStatus.Failed) " (${context.resources.getResourceEntryName(status.message)})" else ""
+            AppLog.i("Netlane", "tunnel: ${before.javaClass.simpleName} -> ${status.javaClass.simpleName}$why")
+        }
         state.value = status
         TileService.requestListeningState(context, ComponentName(context, DnsTileService::class.java))
     }

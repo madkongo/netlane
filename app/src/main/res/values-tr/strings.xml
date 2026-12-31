@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">Tüm sunucuları gör</string>
     <string name="onboarding_first_app_title">Bir uygulamaya kendi sunucusunu vermek ister misiniz?</string>
     <string name="onboarding_first_app_body">Örneğin bir çocuk oyununa aile filtresi. Bunu daha sonra da yapabilirsiniz.</string>
+    <string name="onboarding_autostart">İsteğe bağlı: Netlane yalnızca seçilen uygulamalar açıkken açık olabilir. Uygulamalar’dan ayarlayın.</string>
     <string name="tab_home">Ana sayfa</string>
     <string name="tab_apps">Uygulamalar</string>
     <string name="tab_servers">Sunucular</string>

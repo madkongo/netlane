@@ -12,6 +12,9 @@ import java.net.InetSocketAddress
  * hands its query sockets to the asking app's uid, so this should name the real app. 📐 Spike S1 measures how often.
  */
 class UidLookup(private val cm: ConnectivityManager) {
+    @Volatile
+    private var hasWarned = false
+
     fun ownerUid(d: UdpDatagram): Int? =
         try {
             val uid = cm.getConnectionOwnerUid(
@@ -21,7 +24,8 @@ class UidLookup(private val cm: ConnectivityManager) {
             )
             if (uid == Process.INVALID_UID) null else uid
         } catch (e: SecurityException) {
-            AppLog.w(TAG, "not the active VPN, can't look up owner", e)
+            if (!hasWarned) AppLog.w(TAG, "not the active VPN, can't look up owner", e) // once, not for every lookup
+            hasWarned = true
             null
         } catch (e: IllegalArgumentException) {
             null

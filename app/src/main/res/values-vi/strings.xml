@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">Xem tất cả máy chủ</string>
     <string name="onboarding_first_app_title">Đặt máy chủ riêng cho một ứng dụng?</string>
     <string name="onboarding_first_app_body">Ví dụ: bộ lọc gia đình cho trò chơi của trẻ. Bạn cũng có thể làm việc này sau.</string>
+    <string name="onboarding_autostart">Tùy chọn: Netlane có thể chỉ bật khi đang mở ứng dụng đã chọn. Thiết lập trong Ứng dụng.</string>
     <string name="tab_home">Trang chủ</string>
     <string name="tab_apps">Ứng dụng</string>
     <string name="tab_servers">Máy chủ</string>

@@ -118,13 +118,13 @@ object TunnelNotifications {
         context.getSystemService(NotificationManager::class.java).notify(RUNNING_ID, running(context))
     }
 
-    /** Re-post whichever ongoing notification is showing (on, paused or waiting), after the language changed. */
-    fun refreshLanguage(context: Context) {
+    /** Re-post whichever ongoing notification is showing (on, paused or waiting): the language changed, or another VPN came or went. */
+    fun refreshOngoing(context: Context) {
         val config = com.babapps.netlane.data.AppGraph.config.config.value
         val notification = when {
             config.enabled && config.isPaused(System.currentTimeMillis()) -> paused(context, config.pausedUntilMs)
             TunnelControl.isRunning -> running(context)
-            TunnelKeeperService.isWatching -> waiting(context, anotherVpn = !TunnelControl.isPrepared(context))
+            TunnelKeeperService.isWatching -> waiting(context, anotherVpn = VpnAccess.isAnotherOn(context))
             else -> return
         }
         post(context, notification)

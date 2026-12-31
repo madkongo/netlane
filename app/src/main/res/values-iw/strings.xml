@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">לכל השרתים</string>
     <string name="onboarding_first_app_title">לתת לאפליקציה שרת משלה?</string>
     <string name="onboarding_first_app_body">למשל, סינון למשפחה למשחק של הילדים. אפשר לעשות את זה גם אחר כך.</string>
+    <string name="onboarding_autostart">לא חובה: Netlane יכול לפעול רק כשאפליקציות שנבחרו פתוחות. מגדירים בלשונית אפליקציות.</string>
     <string name="tab_home">בית</string>
     <string name="tab_apps">אפליקציות</string>
     <string name="tab_servers">שרתים</string>

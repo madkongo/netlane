@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import androidx.core.content.IntentCompat
+import com.babapps.netlane.core.store.DebugLog
 import com.babapps.netlane.diag.AppLog
 import com.babapps.netlane.ui.ExternalTrip
 import java.io.File
@@ -40,9 +41,12 @@ class InstallReceiver : BroadcastReceiver() {
         when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> ask(context, intent)
             PackageInstaller.STATUS_SUCCESS -> AppLog.i("update", "installed")
-            PackageInstaller.STATUS_FAILURE_ABORTED -> Updates.installerAnswered(failed = false) // the user said no
+            PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                AppLog.i("update", "Android's installer: not accepted")
+                Updates.installerAnswered(failed = false) // the user said no
+            }
             else -> {
-                AppLog.w("update", "Android's installer refused: $status")
+                AppLog.w("update", "Android's installer refused: $status ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)?.let(DebugLog::scrub).orEmpty()}")
                 Updates.installerAnswered(failed = true)
             }
         }

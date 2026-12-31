@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">Voir tous les serveurs</string>
     <string name="onboarding_first_app_title">Donner à une appli son propre serveur\u00A0?</string>
     <string name="onboarding_first_app_body">Par exemple, un filtre familial pour un jeu d’enfant. Vous pourrez aussi le faire plus tard.</string>
+    <string name="onboarding_autostart">Facultatif\u00A0: Netlane peut s’activer seulement quand des applis choisies sont ouvertes. À régler dans Applis.</string>
     <string name="tab_home">Accueil</string>
     <string name="tab_apps">Applis</string>
     <string name="tab_servers">Serveurs</string>

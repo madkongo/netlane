@@ -45,11 +45,21 @@ class ConfigStore(private val file: File, private val scope: CoroutineScope, pri
     /** Settings restored by Android's backup onto a new phone keep their choices but not this-phone state. */
     private fun load(): AppConfig =
         try {
-            (if (file.exists()) ConfigCodec.decode(file.readText()) else AppConfig()).forThisPhone(deviceKey)
+            (if (file.exists()) ConfigCodec.decode(file.readText(), onProblem = ::keepUnreadable) else AppConfig()).forThisPhone(deviceKey)
         } catch (e: IOException) {
-            AppLog.w(TAG, "could not read settings, using defaults", e)
+            AppLog.problem(UNREADABLE, e)
             AppConfig(deviceKey = deviceKey)
         }
+
+    /** The defaults are about to replace the file: keep the old one, so nothing is lost for good. */
+    private fun keepUnreadable(problem: Exception) {
+        AppLog.problem(UNREADABLE, problem)
+        try {
+            file.copyTo(File(file.parentFile, file.name + ".unreadable"), overwrite = true)
+        } catch (e: IOException) {
+            AppLog.w(TAG, "could not keep the unreadable settings", e)
+        }
+    }
 
     private fun save(config: AppConfig) {
         try {
@@ -63,5 +73,6 @@ class ConfigStore(private val file: File, private val scope: CoroutineScope, pri
 
     private companion object {
         const val TAG = "Netlane"
+        const val UNREADABLE = "could not read the settings, using defaults"
     }
 }

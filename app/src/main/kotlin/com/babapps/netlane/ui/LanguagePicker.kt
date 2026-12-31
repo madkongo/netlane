@@ -43,7 +43,7 @@ fun LanguageDialog(onDismiss: () -> Unit) {
             onDismiss()
             if (tag != AppLanguages.matching(AppLanguages.current())) {
                 AppLanguages.choose(context, tag)
-                TunnelNotifications.refreshLanguage(context)
+                TunnelNotifications.refreshOngoing(context)
             }
         },
         onDismiss = onDismiss,

@@ -7,6 +7,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.babapps.netlane.data.AppGraph
+import com.babapps.netlane.diag.AppLog
 import com.babapps.netlane.ui.MainActivity
 
 /** Quick-settings tile: one tap turns Netlane on or off. Opens the app when the VPN still needs the user's approval. */
@@ -15,11 +16,12 @@ class DnsTileService : TileService() {
 
     override fun onClick() {
         AppGraph.init(this)
+        AppLog.i("Netlane", "tile tapped: running=${TunnelControl.isRunning} approved=${VpnAccess.isApproved(this)}")
         when {
             // Parent lock: the tile can't switch it off; it opens the app, which asks for the PIN.
             TunnelControl.isRunning && AppGraph.config.config.value.locksTurnOff -> openApp()
             TunnelControl.isRunning -> TunnelControl.stop(this)
-            TunnelControl.isPrepared(this) -> {
+            VpnAccess.isApproved(this) -> { // a tap also takes over from another VPN
                 AppGraph.config.update { it.copy(enabled = true) }
                 TunnelControl.start(this)
             }

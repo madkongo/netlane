@@ -52,6 +52,7 @@ import com.babapps.netlane.core.model.choiceFor
 import com.babapps.netlane.data.AppGraph
 import com.babapps.netlane.vpn.ForegroundApp
 import com.babapps.netlane.vpn.TunnelControl
+import com.babapps.netlane.vpn.VpnAccess
 import kotlinx.coroutines.delay
 
 /**
@@ -165,8 +166,8 @@ private fun MissingAccess(config: AppConfig) {
     val hasUsage by produceState(ForegroundApp.isAllowed(context)) {
         while (true) { value = ForegroundApp.isAllowed(context); delay(ACCESS_POLL_MS) }
     }
-    val hasVpn by produceState(TunnelControl.isPrepared(context)) {
-        while (true) { value = TunnelControl.isPrepared(context); delay(ACCESS_POLL_MS) }
+    val hasVpn by produceState(VpnAccess.isApproved(context)) {
+        while (true) { value = VpnAccess.isApproved(context); delay(ACCESS_POLL_MS) }
     }
     LaunchedEffect(hasUsage, hasVpn) { TunnelControl.syncAutoStart(context) }
     val approval = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { TunnelControl.syncAutoStart(context) }

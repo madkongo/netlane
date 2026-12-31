@@ -18,13 +18,14 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED -> config.enabled
             else -> false
         }
+        AppLog.i("Netlane", "${intent.action?.substringAfterLast('.')}: on=${config.enabled} startOnBoot=${config.startsOnBoot} approved=${VpnAccess.isApproved(context)} anotherVpn=${VpnAccess.isAnotherOn(context)}")
         if (!wanted) {
             val mayWatch = intent.action == Intent.ACTION_MY_PACKAGE_REPLACED || config.startsOnBoot
             if (mayWatch) TunnelControl.syncAutoStart(context) // does nothing unless auto-start is set up
             return
         }
-        if (!TunnelControl.isPrepared(context)) {
-            AppLog.i("Netlane", "VPN approval was withdrawn; not starting")
+        if (!TunnelControl.mayStart(context)) {
+            AppLog.i("Netlane", "not approved, or another VPN is on; not starting")
             return
         }
         TunnelControl.start(context)

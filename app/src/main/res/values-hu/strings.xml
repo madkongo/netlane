@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">Összes szerver</string>
     <string name="onboarding_first_app_title">Kapjon egy alkalmazás saját szervert?</string>
     <string name="onboarding_first_app_body">Például egy gyerekjáték családi szűrőt. Ezt később is megteheted.</string>
+    <string name="onboarding_autostart">Nem kötelező: a Netlane csak a kiválasztott alkalmazások használatakor is bekapcsolhat. Beállítás: Alkalmazások.</string>
     <string name="tab_home">Kezdőlap</string>
     <string name="tab_apps">Alkalmazások</string>
     <string name="tab_servers">Szerverek</string>

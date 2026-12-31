@@ -79,8 +79,17 @@ private suspend fun read(context: Context, uri: Uri): Boolean = withContext(Disp
     } catch (e: SecurityException) {
         AppLog.w("Netlane", "loading settings failed", e)
         null
-    } ?: return@withContext false
-    val loaded = SettingsFile.read(text, AppGraph.config.config.value) ?: return@withContext false
+    }
+    if (text == null) {
+        AppLog.w("Netlane", "loading settings: nothing to read, or too big")
+        return@withContext false
+    }
+    val loaded = SettingsFile.read(text, AppGraph.config.config.value)
+    if (loaded == null) {
+        AppLog.w("Netlane", "loading settings: not a Netlane settings file, ${text.length} characters")
+        return@withContext false
+    }
+    AppLog.i("Netlane", "settings loaded from a file")
     AppGraph.config.update { here -> SettingsFile.read(text, here) ?: loaded }
     true
 }

@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">সব সার্ভার দেখুন</string>
     <string name="onboarding_first_app_title">কোনো অ্যাপকে আলাদা সার্ভার দেবেন?</string>
     <string name="onboarding_first_app_body">যেমন, বাচ্চাদের গেমের জন্য ফ্যামিলি ফিল্টার। এটি পরেও করতে পারবেন।</string>
+    <string name="onboarding_autostart">ঐচ্ছিক: শুধু বাছাই করা অ্যাপ খোলা থাকলে Netlane চালু থাকতে পারে। \"অ্যাপ\" ট্যাবে সেট করুন।</string>
     <string name="tab_home">হোম</string>
     <string name="tab_apps">অ্যাপ</string>
     <string name="tab_servers">সার্ভার</string>

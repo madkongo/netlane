@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import com.babapps.netlane.BuildConfig
 import com.babapps.netlane.core.model.LockedAction
 import com.babapps.netlane.data.AppGraph
+import com.babapps.netlane.diag.AppLog
 import com.babapps.netlane.update.Updates
 import com.babapps.netlane.vpn.TunnelControl
 
@@ -52,6 +53,7 @@ class MainActivity : AppCompatActivity() {
         } else if (result.resultCode == Activity.RESULT_OK) {
             startTunnel()
         } else {
+            AppLog.i("Netlane", "Android's VPN question was not accepted")
             AppGraph.config.update { it.copy(enabled = false) }
         }
     }

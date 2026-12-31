@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">Усі сервери</string>
     <string name="onboarding_first_app_title">Вибрати застосунку свій сервер?</string>
     <string name="onboarding_first_app_body">Наприклад, сімейний фільтр для дитячої гри. Це можна зробити й пізніше.</string>
+    <string name="onboarding_autostart">За бажанням: Netlane може працювати, лише поки відкриті вибрані застосунки. Налаштування — у розділі «Застосунки».</string>
     <string name="tab_home">Головна</string>
     <string name="tab_apps">Застосунки</string>
     <string name="tab_servers">Сервери</string>

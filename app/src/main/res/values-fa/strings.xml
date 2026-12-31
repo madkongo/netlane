@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">دیدن همهٔ سرورها</string>
     <string name="onboarding_first_app_title">یک برنامه سرور خودش را داشته باشد؟</string>
     <string name="onboarding_first_app_body">مثلاً فیلتر خانواده برای بازی بچه‌ها. بعداً هم می‌توانید این کار را بکنید.</string>
+    <string name="onboarding_autostart">اختیاری: Netlane می‌تواند فقط وقتی برنامه‌های انتخابی باز هستند روشن باشد. از «برنامه‌ها» تنظیمش کنید.</string>
     <string name="tab_home">خانه</string>
     <string name="tab_apps">برنامه‌ها</string>
     <string name="tab_servers">سرورها</string>

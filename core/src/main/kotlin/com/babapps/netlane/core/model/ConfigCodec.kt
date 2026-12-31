@@ -12,12 +12,14 @@ object ConfigCodec {
     fun encode(config: AppConfig): String = json.encodeToString(AppConfig.serializer(), config)
 
     /** A missing or broken file gives the defaults rather than a crash at start-up. */
-    fun decode(text: String): AppConfig =
+    fun decode(text: String, onProblem: (Exception) -> Unit = {}): AppConfig =
         try {
             json.decodeFromString(AppConfig.serializer(), text).withoutRetiredServers().withMarkedAutoStart()
         } catch (e: SerializationException) {
+            onProblem(e)
             AppConfig()
         } catch (e: IllegalArgumentException) {
+            onProblem(e)
             AppConfig()
         }
 }

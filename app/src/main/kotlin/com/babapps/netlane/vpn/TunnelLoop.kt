@@ -63,7 +63,10 @@ class TunnelLoop(
                 AppLog.w(TAG, "poll failed, tunnel loop ends", e)
                 break
             }
-            if (poll.revents.toInt() and (OsConstants.POLLERR or OsConstants.POLLHUP or OsConstants.POLLNVAL) != 0) break
+            if (poll.revents.toInt() and (OsConstants.POLLERR or OsConstants.POLLHUP or OsConstants.POLLNVAL) != 0) {
+                if (running) AppLog.w(TAG, "the tunnel was closed under us: ${poll.revents}")
+                break
+            }
             if (ready <= 0) continue
             val n = try {
                 input.read(buf)

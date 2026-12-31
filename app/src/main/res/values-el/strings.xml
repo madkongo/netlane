@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">Εμφάνιση όλων των διακομιστών</string>
     <string name="onboarding_first_app_title">Θέλετε να ορίσετε ξεχωριστό διακομιστή σε μια εφαρμογή;</string>
     <string name="onboarding_first_app_body">Για παράδειγμα, ένα οικογενειακό φίλτρο για ένα παιδικό παιχνίδι. Μπορείτε να το κάνετε και αργότερα.</string>
+    <string name="onboarding_autostart">Προαιρετικά: το Netlane μπορεί να είναι ενεργό μόνο όσο είναι ανοιχτές οι επιλεγμένες εφαρμογές. Ρυθμίστε το στις Εφαρμογές.</string>
     <string name="tab_home">Αρχική</string>
     <string name="tab_apps">Εφαρμογές</string>
     <string name="tab_servers">Διακομιστές</string>

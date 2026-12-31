@@ -11,6 +11,7 @@ import com.babapps.netlane.core.engine.AutoStartPolicy.Action
 import com.babapps.netlane.core.model.autoStartActive
 import com.babapps.netlane.core.model.autoStartsFor
 import com.babapps.netlane.data.AppGraph
+import com.babapps.netlane.diag.AppLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -65,6 +66,7 @@ class AutoStartWatcher(
     fun hold() = policy.hold()
 
     private suspend fun watch() {
+        var wasHeld = false
         while (true) {
             if (!policy.isLeaving) screenOn.first { it }
             if (!withContext(Dispatchers.Default) { ForegroundApp.isAllowed(context) }) {
@@ -81,6 +83,9 @@ class AutoStartWatcher(
                     isUp = TunnelControl.isRunning,
                     restartIfStopped = config.locksTurnOff,
                 )
+                if (action == Action.Start) AppLog.note(TAG, "auto-start: $onScreen is open")
+                if (policy.isHeld && !wasHeld) AppLog.i(TAG, "auto-start: stays off until another app is opened")
+                wasHeld = policy.isHeld
                 when (action) {
                     Action.Start -> onStart()
                     Action.Stop -> onStop()
@@ -92,6 +97,7 @@ class AutoStartWatcher(
     }
 
     private companion object {
+        const val TAG = "Netlane"
         const val LOOK_EVERY_MS = 1_000L
     }
 }

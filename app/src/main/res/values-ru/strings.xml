@@ -55,6 +55,7 @@
     <string name="onboarding_see_all_servers">Все серверы</string>
     <string name="onboarding_first_app_title">Выбрать приложению свой сервер?</string>
     <string name="onboarding_first_app_body">Например, семейный фильтр для детской игры. Это можно сделать и позже.</string>
+    <string name="onboarding_autostart">По желанию: Netlane может работать, только пока открыты выбранные приложения. Настройка — в разделе «Приложения».</string>
     <string name="tab_home">Главная</string>
     <string name="tab_apps">Приложения</string>
     <string name="tab_servers">Серверы</string>
