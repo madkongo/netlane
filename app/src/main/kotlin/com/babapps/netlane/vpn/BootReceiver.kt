@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.babapps.netlane.diag.AppLog
+import com.babapps.netlane.core.model.isPaused
 import com.babapps.netlane.core.model.startsOnBoot
 import com.babapps.netlane.data.AppGraph
 
@@ -22,6 +23,10 @@ class BootReceiver : BroadcastReceiver() {
         if (!wanted) {
             val mayWatch = intent.action == Intent.ACTION_MY_PACKAGE_REPLACED || config.startsOnBoot
             if (mayWatch) TunnelControl.syncAutoStart(context) // does nothing unless auto-start is set up
+            return
+        }
+        if (config.isPaused(System.currentTimeMillis()) && VpnAccess.isApproved(context)) {
+            TunnelControl.keepPause(context)
             return
         }
         if (!TunnelControl.mayStart(context)) {

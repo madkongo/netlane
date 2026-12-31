@@ -1,9 +1,9 @@
 package com.babapps.netlane.data
 
-import com.babapps.netlane.diag.AppLog
 import com.babapps.netlane.core.model.AppConfig
-import com.babapps.netlane.core.model.ConfigCodec
 import com.babapps.netlane.core.model.forThisPhone
+import com.babapps.netlane.core.store.ConfigFiles
+import com.babapps.netlane.diag.AppLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,23 +16,18 @@ import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.io.IOException
 
-/** The user's settings as one immutable value, saved to a JSON file after every change (write-then-rename). */
-class ConfigStore(private val file: File, private val scope: CoroutineScope, private val deviceKey: String) {
+/** The user's settings as one immutable value, saved after every change. */
+class ConfigStore(file: File, private val scope: CoroutineScope, private val deviceKey: String) {
+    private val files = ConfigFiles(file)
     private val state = MutableStateFlow(load())
-
-    private fun savedKey(): String? = try {
-        if (file.exists()) ConfigCodec.decode(file.readText()).deviceKey else null
-    } catch (e: IOException) {
-        null
-    }
     private val writeLock = Mutex()
 
     // Must come after writeLock: init blocks run in declaration order, and this coroutine can start at once
     // (an earlier order crashed about one start in three on the OP9, 2026-12-20).
     init {
         // Stamp this phone's key on disk at once (settings from older versions have none), so a later Android backup
-        // can't carry "on" and the Play consents to a new phone as if they were made there.
-        scope.launch(Dispatchers.IO) { writeLock.withLock { if (savedKey() != deviceKey) save(state.value) } }
+        // can't carry "on" and the Play consents to a new phone as if they were made there. Also makes a missing copy.
+        scope.launch(Dispatchers.IO) { writeLock.withLock { if (!files.areUpToDate(deviceKey)) save(state.value) } }
     }
 
     val config: StateFlow<AppConfig> = state.asStateFlow()
@@ -43,29 +38,21 @@ class ConfigStore(private val file: File, private val scope: CoroutineScope, pri
     }
 
     /** Settings restored by Android's backup onto a new phone keep their choices but not this-phone state. */
-    private fun load(): AppConfig =
-        try {
-            (if (file.exists()) ConfigCodec.decode(file.readText(), onProblem = ::keepUnreadable) else AppConfig()).forThisPhone(deviceKey)
-        } catch (e: IOException) {
-            AppLog.problem(UNREADABLE, e)
-            AppConfig(deviceKey = deviceKey)
+    private fun load(): AppConfig {
+        val loaded = files.load()
+        val instead = if (loaded.isFromCopy) "using the copy" else "using defaults"
+        val problem = loaded.problem
+        if (problem != null) {
+            AppLog.problem("could not read the settings, $instead", problem)
+        } else if (loaded.isFromCopy) {
+            AppLog.w(TAG, "the settings were missing, $instead")
         }
-
-    /** The defaults are about to replace the file: keep the old one, so nothing is lost for good. */
-    private fun keepUnreadable(problem: Exception) {
-        AppLog.problem(UNREADABLE, problem)
-        try {
-            file.copyTo(File(file.parentFile, file.name + ".unreadable"), overwrite = true)
-        } catch (e: IOException) {
-            AppLog.w(TAG, "could not keep the unreadable settings", e)
-        }
+        return (loaded.config ?: AppConfig()).forThisPhone(deviceKey)
     }
 
     private fun save(config: AppConfig) {
         try {
-            val tmp = File(file.parentFile, file.name + ".tmp")
-            tmp.writeText(ConfigCodec.encode(config))
-            if (!tmp.renameTo(file)) throw IOException("rename failed")
+            files.save(config)
         } catch (e: IOException) {
             AppLog.e(TAG, "could not save settings", e)
         }
@@ -73,6 +60,5 @@ class ConfigStore(private val file: File, private val scope: CoroutineScope, pri
 
     private companion object {
         const val TAG = "Netlane"
-        const val UNREADABLE = "could not read the settings, using defaults"
     }
 }

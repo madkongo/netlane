@@ -29,8 +29,13 @@ class LeftOnTest {
         assertEquals(LeftOnAction.None, leftOn.copy(enabled = false, autoRestart = true).action())
 
     @Test
-    fun `a pause that is still running is kept`() =
-        assertEquals(LeftOnAction.None, leftOn.copy(pausedUntilMs = now + 1).action())
+    fun `a pause that is still running is kept, and ends on time`() {
+        val paused = leftOn.copy(pausedUntilMs = now + 1)
+        assertEquals(LeftOnAction.KeepPause, paused.action())
+        assertEquals(LeftOnAction.KeepPause, paused.leftOnAction(now, isUpOrStarting = false, isPrepared = true, isAfterUpdate = true))
+        assertEquals(LeftOnAction.None, paused.action(isUpOrStarting = true))
+        assertEquals(LeftOnAction.TurnOff, paused.action(isPrepared = false))
+    }
 
     @Test
     fun `a pause that ran out resumes even without auto-restart`() =

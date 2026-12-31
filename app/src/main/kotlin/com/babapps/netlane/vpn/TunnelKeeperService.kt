@@ -70,6 +70,7 @@ class TunnelKeeperService : Service() {
                 return START_NOT_STICKY
             }
             ACTION_PAUSE_OVER -> return pauseOver()
+            ACTION_KEEP_PAUSE -> return keepPause()
             ACTION_PAUSE -> return pause(intent.getLongExtra(EXTRA_PAUSE_MS, DEFAULT_PAUSE_MS))
             null -> return if (intent == null) restartedAfterDeath() else startTunnel()
             else -> return startTunnel() // ACTION_RESUME, and a plain start from the app, tile or boot
@@ -156,13 +157,23 @@ class TunnelKeeperService : Service() {
     }
 
     /** Take the tunnel down for [durationMs]; this service stays, showing "paused" and holding the resume alarm. */
-    private fun pause(durationMs: Long): Int {
+    private fun pause(durationMs: Long): Int = pauseUntil(System.currentTimeMillis() + durationMs)
+
+    /** The process is new, but the pause isn't: carry on with it, or end it if its time has passed. */
+    private fun keepPause(): Int {
+        val config = AppGraph.config.config.value
+        if (config.isPaused(System.currentTimeMillis())) return pauseUntil(config.pausedUntilMs)
+        if (config.enabled) return pauseOver()
+        if (goForeground()) stopEverything() // switched off meanwhile; Android wants to see the notification once
+        return START_NOT_STICKY
+    }
+
+    private fun pauseUntil(until: Long): Int {
         if (!AppGraph.config.config.value.enabled) {
             if (isWatching) return START_STICKY // an old notification's button; auto-start is in charge now
             stopSelf()
             return START_NOT_STICKY
         }
-        val until = System.currentTimeMillis() + durationMs
         AppGraph.config.update { it.copy(pausedUntilMs = until) }
         if (!goForeground(TunnelNotifications.paused(this, until))) return START_NOT_STICKY
         startService(Intent(this, DnsVpnService::class.java).setAction(DnsVpnService.ACTION_PAUSE))
@@ -247,7 +258,7 @@ class TunnelKeeperService : Service() {
         }
         // Paused by the user: keep the pause, or end it now if its time already passed while we were dead.
         if (config.pausedUntilMs != 0L && VpnAccess.isApproved(this)) {
-            return if (config.isPaused(System.currentTimeMillis())) pause(config.pausedUntilMs - System.currentTimeMillis()) else pauseOver()
+            return keepPause()
         }
         if (config.restartsAfterDeath && TunnelControl.mayStart(this) && goForeground()) {
             startService(Intent(this, DnsVpnService::class.java))
@@ -296,6 +307,7 @@ class TunnelKeeperService : Service() {
         const val ACTION_PAUSE = "com.babapps.netlane.KEEPER_PAUSE"
         const val ACTION_RESUME = "com.babapps.netlane.KEEPER_RESUME"
         const val ACTION_PAUSE_OVER = "com.babapps.netlane.KEEPER_PAUSE_OVER"
+        const val ACTION_KEEP_PAUSE = "com.babapps.netlane.KEEPER_KEEP_PAUSE"
         const val ACTION_WATCH = "com.babapps.netlane.KEEPER_WATCH"
         const val EXTRA_PAUSE_MS = "pauseMs"
         const val EXTRA_FROM_NOTIFICATION = "fromNotification"

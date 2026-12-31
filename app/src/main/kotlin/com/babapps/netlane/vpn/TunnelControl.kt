@@ -1,6 +1,7 @@
 package com.babapps.netlane.vpn
 
 import com.babapps.netlane.core.model.LeftOnAction
+import com.babapps.netlane.core.model.isPaused
 import com.babapps.netlane.core.model.leftOnAction
 import com.babapps.netlane.core.model.locksTurnOff
 import android.content.ComponentName
@@ -39,6 +40,9 @@ object TunnelControl {
     /** False if Android refused (e.g. a start from the background it doesn't allow). */
     fun start(context: Context): Boolean = startKeeper(context, action = null)
 
+    /** After an update, a restart of the phone or a force-stop: the pause goes on, and still ends on time. */
+    fun keepPause(context: Context): Boolean = startKeeper(context, TunnelKeeperService.ACTION_KEEP_PAUSE)
+
     private fun startKeeper(context: Context, action: String?): Boolean = try {
         context.startForegroundService(Intent(context, TunnelKeeperService::class.java).setAction(action))
         hasAskedToStart = true
@@ -71,11 +75,15 @@ object TunnelControl {
         val config = com.babapps.netlane.data.AppGraph.config.config.value
         val isUpOrStarting = hasAskedToStart || TunnelKeeperService.isAlive || state.value !is TunnelStatus.Stopped
         val isAfterUpdate = takeUpdate(context)
-        val action = config.leftOnAction(System.currentTimeMillis(), isUpOrStarting, mayStart(context), isAfterUpdate)
+        val now = System.currentTimeMillis()
+        // Another VPN doesn't matter yet while paused: the keeper looks again when the pause is over.
+        val isAllowed = if (config.isPaused(now)) VpnAccess.isApproved(context) else mayStart(context)
+        val action = config.leftOnAction(now, isUpOrStarting, isAllowed, isAfterUpdate)
         if (action != LeftOnAction.None) AppLog.i("Netlane", "opened, on but not running: $action (after an update: $isAfterUpdate)")
         when (action) {
             LeftOnAction.None -> Unit
             LeftOnAction.Start -> if (!start(context)) switchOff()
+            LeftOnAction.KeepPause -> if (!keepPause(context)) switchOff()
             LeftOnAction.TurnOff -> switchOff()
         }
     }

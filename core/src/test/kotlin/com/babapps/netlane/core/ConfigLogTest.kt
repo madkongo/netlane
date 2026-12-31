@@ -45,7 +45,7 @@ class ConfigLogTest {
     @Test
     fun `settings that can't be read are reported, not just replaced`() {
         var problem: Exception? = null
-        assertEquals(AppConfig(), ConfigCodec.decode("{ broken", onProblem = { problem = it }))
+        assertEquals(null, ConfigCodec.decodeOrNull("{ broken", onProblem = { problem = it }))
         assertTrue(problem != null)
     }
 }
