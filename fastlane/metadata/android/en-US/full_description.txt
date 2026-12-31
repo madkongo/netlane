@@ -19,6 +19,6 @@ Netlane uses Android's VPN feature on the phone itself, and only DNS lookups go 
 
 <b>Privacy</b>
 
-No accounts, ads, analytics or servers of ours. Your lookups go only to the DNS servers you choose. The version from GitHub also asks GitHub for updates; you can switch that off.
+No accounts, ads, analytics or servers of ours. Your lookups go only to the DNS servers you choose.
 
 Works on Android 11 and later. No root needed.

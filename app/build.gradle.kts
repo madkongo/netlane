@@ -48,6 +48,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // No commit number inside the APK: the work repo and the public one differ there, and F-Droid's build must match ours.
+            vcsInfo { include = false }
             // Without the key the APK stays unsigned. Never fall back to the debug key: such a build can't update a real one.
             if (signingReady) {
                 signingConfig = signingConfigs.getByName("release")
