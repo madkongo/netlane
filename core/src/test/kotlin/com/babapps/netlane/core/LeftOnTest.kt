@@ -41,4 +41,13 @@ class LeftOnTest {
         assertEquals(LeftOnAction.TurnOff, leftOn.copy(autoRestart = true).action(isPrepared = false))
         assertEquals(LeftOnAction.TurnOff, leftOn.copy(pausedUntilMs = now - 1).action(isPrepared = false))
     }
+
+    @Test
+    fun `opened right after an update, it starts again even without auto-restart`() {
+        val config = AppConfig(enabled = true, autoRestart = false)
+        assertEquals(LeftOnAction.Start, config.leftOnAction(0, isUpOrStarting = false, isPrepared = true, isAfterUpdate = true))
+        assertEquals(LeftOnAction.TurnOff, config.leftOnAction(0, isUpOrStarting = false, isPrepared = false, isAfterUpdate = true))
+        assertEquals(LeftOnAction.None, config.leftOnAction(0, isUpOrStarting = true, isPrepared = true, isAfterUpdate = true))
+        assertEquals(LeftOnAction.None, AppConfig(enabled = false).leftOnAction(0, isUpOrStarting = false, isPrepared = true, isAfterUpdate = true))
+    }
 }

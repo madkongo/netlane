@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.VpnService
 import android.service.quicksettings.TileService
 import com.babapps.netlane.core.model.autoStartActive
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +22,8 @@ sealed interface TunnelStatus {
 
 /** Starting and stopping the tunnel from the UI, the tile and the boot receiver. */
 object TunnelControl {
+    private const val PREFS = "tunnel"
+    private const val KEY_UPDATE = "last_update"
     private val state = MutableStateFlow<TunnelStatus>(TunnelStatus.Stopped)
     val status: StateFlow<TunnelStatus> = state.asStateFlow()
     val isRunning: Boolean get() = state.value is TunnelStatus.Running
@@ -62,11 +65,20 @@ object TunnelControl {
         hasCheckedLeftOn = true
         val config = com.babapps.netlane.data.AppGraph.config.config.value
         val isUpOrStarting = hasAskedToStart || TunnelKeeperService.isAlive || state.value !is TunnelStatus.Stopped
-        when (config.leftOnAction(System.currentTimeMillis(), isUpOrStarting, isPrepared(context))) {
+        when (config.leftOnAction(System.currentTimeMillis(), isUpOrStarting, isPrepared(context), takeUpdate(context))) {
             LeftOnAction.None -> Unit
             LeftOnAction.Start -> if (!start(context)) switchOff()
             LeftOnAction.TurnOff -> switchOff()
         }
+    }
+
+    /** True once after each update (or install) of the app: for whoever sees it first, the boot receiver or the opened app. */
+    internal fun takeUpdate(context: Context): Boolean {
+        val installed = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getLong(KEY_UPDATE, 0) == installed) return false
+        prefs.edit { putLong(KEY_UPDATE, installed) }
+        return true
     }
 
     private fun switchOff() {

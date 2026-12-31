@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Netlane's icon in one colour, for themed icons (Android 13+): coral lane, white lane, thin lane. -->
+<!-- Netlane's icon in one colour, for themed icons (Android 13+): red, white and blue lane. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -7,8 +7,8 @@
     android:viewportHeight="108">
     <path android:pathData="M-5.72,108.52C2.91,99.71 11.54,90.89 20.18,82.08C28.81,73.27 37.84,64.87 46.94,56.54C56.03,48.20 64.64,37.17 63.30,24.91C61.95,12.64 51.17,3.83 43.71,-6.00"
         android:strokeColor="#FFFFFF" android:strokeWidth="5.2" android:strokeLineCap="butt" android:strokeLineJoin="round" />
-    <path android:pathData="M4.19,113.63C12.15,104.97 20.10,96.30 28.06,87.64C36.01,78.97 43.82,70.16 52.25,61.95C60.68,53.75 70.17,46.58 80.67,41.28C91.17,35.97 102.50,32.49 113.96,29.84"
+    <path android:pathData="M6.35,113.63C14.12,105.03 21.89,96.43 29.65,87.83C37.42,79.23 45.05,70.49 53.29,62.34C61.53,54.19 70.82,47.06 81.13,41.75C91.43,36.45 102.57,32.94 113.85,30.29"
         android:strokeColor="#FFFFFF" android:strokeWidth="5.2" android:strokeLineCap="butt" android:strokeLineJoin="round" />
-    <path android:pathData="M25.07,113.81C31.30,105.76 37.53,97.70 43.76,89.65C50.00,81.60 56.11,73.45 62.81,65.78C69.51,58.12 77.17,51.24 85.88,45.97C94.59,40.71 104.18,37.02 113.98,34.26"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.0" android:strokeLineCap="butt" android:strokeLineJoin="round" />
+    <path android:pathData="M33.54,113.63C38.76,106.29 43.98,98.95 49.20,91.62C54.42,84.28 59.48,76.81 65.18,69.84C70.88,62.87 78.33,57.20 86.99,54.74C95.65,52.28 104.82,52.10 113.79,52.90"
+        android:strokeColor="#FFFFFF" android:strokeWidth="5.2" android:strokeLineCap="butt" android:strokeLineJoin="round" />
 </vector>

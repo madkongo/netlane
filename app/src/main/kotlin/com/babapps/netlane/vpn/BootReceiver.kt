@@ -11,6 +11,7 @@ import com.babapps.netlane.data.AppGraph
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         AppGraph.init(context)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) TunnelControl.takeUpdate(context)
         val config = AppGraph.config.config.value
         val wanted = when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED -> config.enabled && config.startsOnBoot

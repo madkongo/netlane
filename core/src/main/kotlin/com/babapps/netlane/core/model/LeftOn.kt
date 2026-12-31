@@ -8,11 +8,13 @@ enum class LeftOnAction { None, Start, TurnOff }
  *
  * [isUpOrStarting]: the tunnel runs, was asked to start in this process (boot, update, tile), or already reported a
  * failure. Then it isn't left over, and switching it off here would undo that start.
+ * [isAfterUpdate]: the update ended the old process, not a crash. Android's own notice of it can come after the user
+ * already opened the app.
  */
-fun AppConfig.leftOnAction(nowMs: Long, isUpOrStarting: Boolean, isPrepared: Boolean): LeftOnAction = when {
+fun AppConfig.leftOnAction(nowMs: Long, isUpOrStarting: Boolean, isPrepared: Boolean, isAfterUpdate: Boolean = false): LeftOnAction = when {
     !enabled || isUpOrStarting || isPaused(nowMs) -> LeftOnAction.None
     !isPrepared -> LeftOnAction.TurnOff
     pausedUntilMs != 0L -> LeftOnAction.Start // the pause ran out while Netlane was gone: the user expects it back
-    restartsAfterDeath -> LeftOnAction.Start
+    isAfterUpdate || restartsAfterDeath -> LeftOnAction.Start
     else -> LeftOnAction.TurnOff
 }
