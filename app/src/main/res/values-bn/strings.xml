@@ -15,7 +15,10 @@
     <string name="servers_note_no_filtering">কোনো ফিল্টার নেই</string>
     <string name="servers_note_malware_adult">ম্যালওয়্যার ও প্রাপ্তবয়স্কদের সাইট ব্লক করে</string>
     <string name="servers_note_malware">ম্যালওয়্যার ব্লক করে</string>
-    <string name="servers_note_adguard">AdGuard ফিল্টার</string>
+    <!-- What the three lane colours mean: a short key, and the note under AdGuard. -->
+    <string name="lane_ads">বিজ্ঞাপন ব্লক করে</string>
+    <string name="lane_safe">ফ্যামিলি, ম্যালওয়্যার</string>
+    <string name="lane_open">ফিল্টার নেই</string>
     <string name="servers_note_family">ফ্যামিলি ফিল্টার</string>
     <string name="servers_plain_dns">সাধারণ DNS (এনক্রিপ্ট করা নয়) · %1$s</string>
     <string name="servers_no_network">নেটওয়ার্ক নেই</string>
@@ -342,5 +345,6 @@
     <string name="whatsnew_all">সব রিলিজ নোট</string>
     <string name="group_title">টেলিগ্রাম গ্রুপ</string>
     <string name="whatsnew_100">প্রথম সর্বজনীন সংস্করণ। Netlane ব্যবহার করে দেখার জন্য ধন্যবাদ!</string>
+    <string name="whatsnew_101">নতুন চেহারা, আর রং দেখেই বোঝা যায় কোন সার্ভার কী করে।</string>
     <string name="update_prompt_text">আপনার সেটিংস যেমন আছে তেমনই থাকবে।</string>
 </resources>

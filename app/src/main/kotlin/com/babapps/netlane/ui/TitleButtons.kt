@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.babapps.netlane.R
+import com.babapps.netlane.core.model.Lane
 
 internal const val GROUP_PAGE = "https://t.me/+5SfVVLHAC6g0MTY0"
 
@@ -51,9 +52,9 @@ fun TitleButtons(onSupport: () -> Unit, modifier: Modifier = Modifier) {
         val bothWords = wide(support) + GAP + wide(telegram) <= room
         val supportWord = bothWords || wide(support) + GAP + iconOnly <= room
         Row(horizontalArrangement = Arrangement.spacedBy(GAP), verticalAlignment = Alignment.CenterVertically) {
-            Pill(R.drawable.ic_support_heart, support, supportWord, onSupport)
+            Pill(R.drawable.ic_support_heart, Lane.Ads, support, supportWord, onSupport)
             // Tiny screen with huge text: no room for a second button. Settings › About still has the group.
-            if (iconOnly * 2 + GAP <= room) Pill(R.drawable.ic_group, telegram, bothWords) { openPage(context, GROUP_PAGE) }
+            if (iconOnly * 2 + GAP <= room) Pill(R.drawable.ic_group, Lane.Open, telegram, bothWords) { openPage(context, GROUP_PAGE) }
         }
     }
 }
@@ -62,11 +63,11 @@ fun TitleButtons(onSupport: () -> Unit, modifier: Modifier = Modifier) {
 private fun pillText() = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp)
 
 @Composable
-private fun Pill(@DrawableRes icon: Int, label: String, showLabel: Boolean, onClick: () -> Unit) {
-    val accent = MaterialTheme.colorScheme.primary
-    Surface(onClick = onClick, shape = CircleShape, color = accent.copy(alpha = 0.12f), contentColor = accent) {
+private fun Pill(@DrawableRes icon: Int, colour: Lane, label: String, showLabel: Boolean, onClick: () -> Unit) {
+    val colors = laneColors(colour)
+    Surface(onClick = onClick, shape = CircleShape, color = colors.fill, contentColor = colors.text) {
         Row(Modifier.padding(horizontal = SIDE, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(icon), contentDescription = label.takeUnless { showLabel }, Modifier.size(ICON))
+            Icon(painterResource(icon), contentDescription = label.takeUnless { showLabel }, Modifier.size(ICON), tint = colors.icon)
             if (showLabel) {
                 Text(label, Modifier.padding(start = ICON_GAP), style = pillText(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

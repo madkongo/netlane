@@ -35,8 +35,10 @@
     <string name="servers_note_no_filtering">No filtering</string>
     <string name="servers_note_malware_adult">Blocks malware, adult sites</string>
     <string name="servers_note_malware">Blocks malware</string>
-    <!-- AdGuard is a brand: keep it -->
-    <string name="servers_note_adguard">AdGuard filtering</string>
+    <!-- What the three lane colours mean: a short key, and the note under AdGuard. -->
+    <string name="lane_ads">Blocks ads</string>
+    <string name="lane_safe">Family, malware</string>
+    <string name="lane_open">No filter</string>
     <string name="servers_note_family">Family filter</string>
     <!-- %1$s = DNS server IP addresses, or "no network" -->
     <string name="servers_plain_dns">Plain DNS (unencrypted) · %1$s</string>
@@ -535,5 +537,6 @@
     <string name="group_button" translatable="false">Telegram</string>
     <string name="group_title">Telegram group</string>
     <string name="whatsnew_100">The first public version. Thank you for trying Netlane!</string>
+    <string name="whatsnew_101">A new look, with colours that show what each server does.</string>
     <string name="update_prompt_text">Your settings stay as they are.</string>
 </resources>

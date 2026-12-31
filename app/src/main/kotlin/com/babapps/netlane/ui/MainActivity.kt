@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -33,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.babapps.netlane.BuildConfig
+import com.babapps.netlane.core.model.Lane
 import com.babapps.netlane.core.model.LockedAction
 import com.babapps.netlane.data.AppGraph
 import com.babapps.netlane.diag.AppLog
@@ -232,11 +232,11 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-private enum class Tab(@androidx.annotation.StringRes val label: Int, val icon: Int) {
-    Home(com.babapps.netlane.R.string.tab_home, com.babapps.netlane.R.drawable.ic_tab_home),
-    Apps(com.babapps.netlane.R.string.tab_apps, com.babapps.netlane.R.drawable.ic_tab_apps),
-    Servers(com.babapps.netlane.R.string.tab_servers, com.babapps.netlane.R.drawable.ic_tab_servers),
-    Log(com.babapps.netlane.R.string.tab_log, com.babapps.netlane.R.drawable.ic_tab_log),
+private enum class Tab(@androidx.annotation.StringRes val label: Int, val icon: Int, val colour: Lane?) {
+    Home(com.babapps.netlane.R.string.tab_home, com.babapps.netlane.R.drawable.ic_tab_home, null),
+    Apps(com.babapps.netlane.R.string.tab_apps, com.babapps.netlane.R.drawable.ic_tab_apps, Lane.Ads),
+    Servers(com.babapps.netlane.R.string.tab_servers, com.babapps.netlane.R.drawable.ic_tab_servers, Lane.Open),
+    Log(com.babapps.netlane.R.string.tab_log, com.babapps.netlane.R.drawable.ic_tab_log, Lane.Safe),
 }
 
 @androidx.compose.runtime.Composable
@@ -258,7 +258,8 @@ private fun MainScreen(onToggle: (Boolean) -> Unit, startOnApps: androidx.compos
                     NavigationBarItem(
                         selected = tab == i,
                         onClick = { tab = i },
-                        icon = { Icon(androidx.compose.ui.res.painterResource(t.icon), contentDescription = null) },
+                        icon = { TabIcon(t.icon, t.colour) },
+                        colors = tabColors(t.colour),
                         label = { Text(androidx.compose.ui.res.stringResource(t.label), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) },
                     )
                 }

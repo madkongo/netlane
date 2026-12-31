@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
 import com.babapps.netlane.core.store.AppGroup
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +45,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.babapps.netlane.BuildConfig
+import com.babapps.netlane.vpn.TunnelControl
+import com.babapps.netlane.vpn.TunnelStatus
 import com.babapps.netlane.R
 import com.babapps.netlane.core.engine.AppActivity
 import com.babapps.netlane.core.engine.appActivity
@@ -52,6 +54,7 @@ import com.babapps.netlane.core.model.AppChoice
 import com.babapps.netlane.core.model.AutoRules
 import com.babapps.netlane.core.model.choiceFor
 import com.babapps.netlane.core.model.AppConfig
+import com.babapps.netlane.core.model.laneOf
 import com.babapps.netlane.core.model.LockedAction
 import com.babapps.netlane.core.model.OwnSecureDns
 import com.babapps.netlane.core.model.defaultFor
@@ -101,6 +104,9 @@ private fun AppsList(config: AppConfig, modifier: Modifier) {
     val events by AppGraph.log.events.collectAsStateWithLifecycle()
     val activity = remember(events) { appActivity(events) }
 
+    val status by TunnelControl.status.collectAsStateWithLifecycle()
+    val running = status is TunnelStatus.Running
+
     val res = LocalResources.current
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         ScreenHeader(stringResource(R.string.apps_title), stringResource(R.string.apps_subtitle))
@@ -135,6 +141,7 @@ private fun AppsList(config: AppConfig, modifier: Modifier) {
         val listState = rememberLazyListState()
         LaunchedEffect(filtered) { listState.scrollToItem(0) }
         LazyColumn(Modifier.padding(top = 12.dp), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
+            item(key = LANE_KEY) { LaneKey(Modifier.padding(start = 4.dp, bottom = 12.dp)) }
             // Scrolls away with the list; hidden while searching, when the list is the point.
             if (!filtered) item(key = AUTO_START_CARD_KEY) { AutoStartCard(config) }
             item(key = COUNT_ROW_KEY) {
@@ -148,8 +155,8 @@ private fun AppsList(config: AppConfig, modifier: Modifier) {
                 }
                 if (shown.isEmpty()) MutedText(stringResource(R.string.apps_no_match, query), Modifier.padding(4.dp))
             }
-            itemsIndexed(shown, key = { _, app -> app.packageName }) { i, app ->
-                AppRow(app, config, config.choiceFor(app.packageName), activity[app.packageName], i, shown.size) { gate.check(LockedAction.Change) { editing = app } }
+            items(shown, key = { it.packageName }) { app ->
+                AppRow(app, config, config.choiceFor(app.packageName), activity[app.packageName], isLit = running) { gate.check(LockedAction.Change) { editing = app } }
             }
         }
     }
@@ -192,6 +199,7 @@ private fun AppsList(config: AppConfig, modifier: Modifier) {
 
 /** Not a package name, so it can never clash with an app's key in the list. */
 private const val AUTO_START_CARD_KEY = "auto start card"
+private const val LANE_KEY = "what the colours mean"
 private const val COUNT_ROW_KEY = "count row"
 
 private enum class AppTab { User, System }
@@ -223,9 +231,9 @@ private fun setRules(pkgs: List<String>, choice: AppChoice) = AppGraph.config.up
 }
 
 @Composable
-private fun AppRow(app: InstalledApp, config: AppConfig, choice: AppChoice, seen: AppActivity?, index: Int, count: Int, onClick: () -> Unit) {
+private fun AppRow(app: InstalledApp, config: AppConfig, choice: AppChoice, seen: AppActivity?, isLit: Boolean, onClick: () -> Unit) {
     val res = LocalResources.current
-    GroupRow(index, count, onClick = onClick) {
+    LaneRow(laneOf(choice), Modifier.padding(bottom = CARD_GAP), isLit, onClick = onClick) {
         AppIcon(app.packageName)
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Text(app.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -267,8 +275,10 @@ private fun activityNote(res: Resources, config: AppConfig, seen: AppActivity?):
 private fun GroupChips(apps: List<InstalledApp>, selected: AppGroup?, onSelect: (AppGroup?) -> Unit) {
     val present = remember(apps) { AppGroup.entries.filter { g -> apps.any { it.group == g } } }
     if (present.isEmpty()) return
+    val scheme = MaterialTheme.colorScheme
+    val colors = FilterChipDefaults.filterChipColors(selectedContainerColor = scheme.primary, selectedLabelColor = scheme.onPrimary)
     LazyRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { FilterChip(selected == null, onClick = { onSelect(null) }, label = { Text(stringResource(R.string.apps_group_all)) }) }
-        items(present) { g -> FilterChip(selected == g, onClick = { onSelect(if (selected == g) null else g) }, label = { Text(stringResource(groupLabel(g))) }) }
+        item { FilterChip(selected == null, colors = colors, onClick = { onSelect(null) }, label = { Text(stringResource(R.string.apps_group_all)) }) }
+        items(present) { g -> FilterChip(selected == g, colors = colors, onClick = { onSelect(if (selected == g) null else g) }, label = { Text(stringResource(groupLabel(g))) }) }
     }
 }

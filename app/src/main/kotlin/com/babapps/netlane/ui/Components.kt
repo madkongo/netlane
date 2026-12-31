@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.res.stringResource
 import com.babapps.netlane.R
+import com.babapps.netlane.core.model.Lane
 
 /** Top of every main screen: big title and optional actions at the end (the right, or the left in RTL). */
 @Composable
@@ -64,6 +65,19 @@ fun MutedText(text: String, modifier: Modifier = Modifier, maxLines: Int = Int.M
     maxLines = maxLines,
     overflow = TextOverflow.Ellipsis,
 )
+
+/** One card of its own, framed in the colour of [lane]. */
+@Composable
+fun LaneRow(lane: Lane, modifier: Modifier = Modifier, isLit: Boolean = true, onClick: (() -> Unit)? = null, content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 64.dp)
+            .laneCard(lane, isLit)
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
 
 /** One row of a grouped list: white tile whose corners depend on its place in the group. */
 @Composable
@@ -92,11 +106,11 @@ enum class LabelKind { Server, Default, Bypass, Good, Bad }
 
 /** Small rounded label: which server an app uses, a test result, "Default", ... */
 @Composable
-fun Label(text: String, kind: LabelKind, modifier: Modifier = Modifier) {
+fun Label(text: String, kind: LabelKind, modifier: Modifier = Modifier, lane: Lane = Lane.None) {
     val c = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(8.dp)
     val (bg, fg) = when (kind) {
-        LabelKind.Server -> c.secondaryContainer to c.onSecondaryContainer
+        LabelKind.Server -> if (lane == Lane.None) c.secondaryContainer to c.onSecondaryContainer else laneColors(lane).let { it.fill to it.text }
         LabelKind.Default -> c.tertiaryContainer to c.onTertiaryContainer
         LabelKind.Bypass -> Color.Transparent to c.onSurfaceVariant
         LabelKind.Good -> c.secondaryContainer to c.onSecondaryContainer

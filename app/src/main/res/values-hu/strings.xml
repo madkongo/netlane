@@ -15,7 +15,10 @@
     <string name="servers_note_no_filtering">Nincs szűrés</string>
     <string name="servers_note_malware_adult">Kártevők és felnőtt oldalak blokkolása</string>
     <string name="servers_note_malware">Kártevők blokkolása</string>
-    <string name="servers_note_adguard">AdGuard-szűrés</string>
+    <!-- What the three lane colours mean: a short key, and the note under AdGuard. -->
+    <string name="lane_ads">Reklámok blokkolása</string>
+    <string name="lane_safe">Család, kártevők</string>
+    <string name="lane_open">Nincs szűrés</string>
     <string name="servers_note_family">Családi szűrő</string>
     <string name="servers_plain_dns">Sima DNS (titkosítatlan) · %1$s</string>
     <string name="servers_no_network">nincs hálózat</string>
@@ -342,5 +345,6 @@
     <string name="whatsnew_all">Minden kiadási megjegyzés</string>
     <string name="group_title">Telegram-csoport</string>
     <string name="whatsnew_100">Az első nyilvános verzió. Köszönjük, hogy kipróbálod a Netlane-t!</string>
+    <string name="whatsnew_101">Új megjelenés: a színek megmutatják, melyik szerver mit csinál.</string>
     <string name="update_prompt_text">A beállításaid megmaradnak.</string>
 </resources>

@@ -2,26 +2,12 @@ package com.babapps.netlane.ui
 
 import com.babapps.netlane.core.model.Transport
 import com.babapps.netlane.core.model.BuiltInServers
+import com.babapps.netlane.core.model.Lane
+import com.babapps.netlane.core.model.laneOf
 import android.content.Intent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
 import android.provider.Settings
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,21 +16,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -57,10 +41,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -116,7 +99,8 @@ fun HomeScreen(
 
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Row(Modifier.fillMaxWidth().height(64.dp).padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Above the lanes, which reach up behind it.
+            Row(Modifier.zIndex(1f).fillMaxWidth().height(64.dp).padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.app_name), fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                 TitleButtons(onSupport = { showSupport = true }, Modifier.weight(1f).padding(start = 10.dp))
                 IconButton(onClick = onOpenSettings) { Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.home_settings)) }
@@ -140,8 +124,10 @@ fun HomeScreen(
             DefaultServerCard(
                 serverName = profileName(LocalResources.current, config, config.defaultFor(network)),
                 subtitle = stringResource(slot?.second ?: R.string.home_default_used_by_all),
+                lane = laneOf(config.defaultFor(network)),
+                isLit = running,
             ) { gate.check(LockedAction.Change) { if (slot != null) editSlot = slot else pickDefault = true } }
-            OwnServerApps(config, onOpenApps)
+            OwnServerApps(config, isLit = running, onOpenApps)
             FilledTonalButton(onClick = onOpenApps, modifier = Modifier.padding(top = 12.dp).height(48.dp)) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(stringResource(R.string.home_add_app), Modifier.padding(start = 8.dp), fontWeight = FontWeight.SemiBold)
@@ -162,100 +148,6 @@ fun HomeScreen(
             selected = config.defaultProfileId,
             onPick = { id -> AppGraph.config.update { it.copy(defaultProfileId = id) }; pickDefault = false },
             onDismiss = { pickDefault = false },
-        )
-    }
-}
-
-/**
- * While on, the scalloped edge turns
- * once every [SPIN_MS] and the icon stays upright. While Netlane is
- * thin arc spins around the button ("Connecting"): switched on, tunnel not up yet.
- */
-@Composable
-private fun PowerButton(running: Boolean, paused: Boolean, connecting: Boolean, onToggle: (Boolean) -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    // Turns only while on; switching off leaves the edge where it stopped, and it resumes from there.
-    // Stepped at SPIN_FPS instead of every frame: at 20°/s it looks the same and costs a third of the GPU work.
-    var angle by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(running) {
-        if (running) {
-            while (true) {
-                delay(SPIN_STEP_MS)
-                angle = (angle + FULL_TURN * SPIN_STEP_MS / SPIN_MS) % FULL_TURN
-            }
-        }
-    }
-    val container by animateColorAsState(
-        when {
-            running -> colors.primary
-            connecting -> colors.primary.copy(alpha = 0.45f).compositeOver(colors.surfaceContainerHighest)
-            else -> colors.surfaceContainerHighest
-        },
-        tween(COLOR_MS),
-        label = "container",
-    )
-    val content by animateColorAsState(if (running || connecting) colors.onPrimary else colors.onSurfaceVariant, tween(COLOR_MS), label = "content")
-    val arcColor = colors.primary
-    val powerDescription = stringResource(
-        when {
-            running -> R.string.home_power_on_desc
-            paused -> R.string.home_power_paused_desc
-            else -> R.string.home_power_off_desc
-        },
-    )
-
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(184.dp), contentAlignment = Alignment.Center) {
-            Surface(
-                onClick = { onToggle(!running) },
-                shape = CookieShape(),
-                color = container,
-                contentColor = content,
-                modifier = Modifier.size(168.dp).graphicsLayer { rotationZ = angle }.semantics {
-                    contentDescription = powerDescription
-                },
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painterResource(R.drawable.ic_power),
-                        contentDescription = null,
-                        modifier = Modifier.size(56.dp).graphicsLayer { rotationZ = -angle },
-                    )
-                }
-            }
-            if (connecting && !running) ConnectingArc(arcColor)
-        }
-        Text(
-            stringResource(
-                when {
-                    running -> R.string.home_state_on
-                    paused -> R.string.home_state_paused
-                    connecting -> R.string.home_state_connecting
-                    else -> R.string.home_state_off
-                },
-            ),
-            fontSize = 36.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-    }
-}
-
-/** Thin arc running round the button while the tunnel starts. */
-@Composable
-private fun ConnectingArc(color: androidx.compose.ui.graphics.Color) {
-    val spin = rememberInfiniteTransition(label = "connecting")
-    val start by spin.animateFloat(0f, FULL_TURN, infiniteRepeatable(tween(ARC_MS, easing = LinearEasing)), label = "arc")
-    Canvas(Modifier.size(184.dp)) {
-        val stroke = 4.dp.toPx()
-        drawArc(
-            color,
-            startAngle = start,
-            sweepAngle = ARC_SWEEP,
-            useCenter = false,
-            topLeft = Offset(stroke / 2, stroke / 2),
-            size = Size(size.width - stroke, size.height - stroke),
-            style = Stroke(stroke, cap = StrokeCap.Round),
         )
     }
 }
@@ -290,11 +182,11 @@ private fun StatusLine(status: TunnelStatus, total: Int, identifiedPercent: Int,
         }
     }
     Text(
-        text,
-        style = MaterialTheme.typography.bodyLarge,
+        text.replace(" · ", "\u00A0· "), // a line never starts with the dot
+        style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading), // no single word left on the last line
         color = if (status is TunnelStatus.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, start = 16.dp, end = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, start = 32.dp, end = 32.dp),
     )
 }
 
@@ -306,10 +198,10 @@ private fun autoStartText(context: android.content.Context): Int = when {
 }
 
 @Composable
-private fun DefaultServerCard(serverName: String, subtitle: String, onChange: () -> Unit) {
+private fun DefaultServerCard(serverName: String, subtitle: String, lane: Lane, isLit: Boolean, onChange: () -> Unit) {
     Row(
         Modifier.fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(28.dp))
+            .laneCard(lane, isLit, corner = 28.dp)
             .padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -318,12 +210,16 @@ private fun DefaultServerCard(serverName: String, subtitle: String, onChange: ()
             Text(serverName, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        FilledTonalButton(onClick = onChange) { Text(stringResource(R.string.home_change)) }
+        val colors = laneColors(lane)
+        FilledTonalButton(
+            onClick = onChange,
+            colors = if (lane == Lane.None) ButtonDefaults.filledTonalButtonColors() else ButtonDefaults.filledTonalButtonColors(colors.fill, colors.text),
+        ) { Text(stringResource(R.string.home_change)) }
     }
 }
 
 @Composable
-private fun OwnServerApps(config: AppConfig, onOpenApps: () -> Unit) {
+private fun OwnServerApps(config: AppConfig, isLit: Boolean, onOpenApps: () -> Unit) {
     val rules = config.appRules.entries.sortedBy { AppGraph.catalog.label(it.key).lowercase() }
     Row(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 8.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.common_apps_own_server), Modifier.weight(1f), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -338,29 +234,22 @@ private fun OwnServerApps(config: AppConfig, onOpenApps: () -> Unit) {
         )
         return
     }
-    val shown = rules.take(MAX_HOME_RULES)
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        shown.forEachIndexed { i, (pkg, choice) ->
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow, groupShape(i, shown.size))
-                    .clickable(onClick = onOpenApps)
-                    .padding(start = 16.dp, end = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+    val res = LocalResources.current
+    Column(verticalArrangement = Arrangement.spacedBy(CARD_GAP)) {
+        rules.take(MAX_HOME_RULES).forEach { (pkg, choice) ->
+            LaneRow(laneOf(choice), isLit = isLit, onClick = onOpenApps) {
                 AppIcon(pkg, Modifier.size(40.dp))
-                Text(
-                    AppGraph.catalog.label(pkg),
-                    Modifier.weight(1f).padding(horizontal = 14.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                )
+                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                    Text(AppGraph.catalog.label(pkg), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    // The words behind the colour.
+                    val server = (choice as? AppChoice.UseProfile)?.let { c -> config.allProfiles.firstOrNull { it.id == c.profileId } }
+                    server?.let { shortServerNote(res, it) }?.takeIf { it.isNotEmpty() }?.let { MutedText(it, maxLines = 2) }
+                }
                 ChoiceLabel(config, choice)
             }
         }
     }
 }
-
 
 /** Shown while a server isn't answering, e.g. "Cloudflare isn't answering. Using Quad9." */
 @Composable
@@ -420,8 +309,6 @@ private fun activeSlot(config: AppConfig, network: CurrentNetwork): Pair<Network
 private const val PRIVATE_DNS_POLL_MS = 3_000L
 private const val MAX_HOME_RULES = 5
 private const val COUNTDOWN_TICK_MS = 1_000L
-private const val SPIN_MS = 18_000
-private const val SPIN_STEP_MS = 50L // 20 fps
 
 /** 14:32, or 1:02:05 for an hour or more. */
 private fun countdown(ms: Long): String {
@@ -431,10 +318,6 @@ private fun countdown(ms: Long): String {
     val sec = total % 60
     return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
 }
-private const val ARC_MS = 1_000
-private const val ARC_SWEEP = 90f
-private const val FULL_TURN = 360f
-private const val COLOR_MS = 450
 
 /** The Private DNS host to show: left to right, or "a custom server" when Android didn't say which. */
 @Composable

@@ -28,6 +28,7 @@ private class ReleaseNote(val code: Int, val version: String, @param:StringRes v
 
 /** Add each release at the top. A release without an entry shows nothing after the update. */
 private val NOTES = listOf(
+    ReleaseNote(21, "1.0.1", listOf(R.string.whatsnew_101)),
     ReleaseNote(20, "1.0", listOf(R.string.whatsnew_100)),
 )
 

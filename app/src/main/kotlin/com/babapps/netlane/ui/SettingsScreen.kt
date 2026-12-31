@@ -1,6 +1,8 @@
 package com.babapps.netlane.ui
 
 import com.babapps.netlane.core.model.ThemeMode
+import com.babapps.netlane.core.model.Lane
+import com.babapps.netlane.core.model.laneOf
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import com.babapps.netlane.core.model.BuiltInServers
@@ -201,7 +203,7 @@ private fun BackupServerRow(config: AppConfig) {
             MutedText(stringResource(R.string.settings_backup_server_sub))
         }
         val res = LocalResources.current
-        Label(current?.let { profileName(res, config, it) } ?: stringResource(R.string.settings_backup_none), if (current == null) LabelKind.Default else LabelKind.Server)
+        Label(current?.let { profileName(res, config, it) } ?: stringResource(R.string.settings_backup_none), if (current == null) LabelKind.Default else LabelKind.Server, lane = current?.let(::laneOf) ?: Lane.None)
     }
     if (picking) {
         val res = LocalResources.current

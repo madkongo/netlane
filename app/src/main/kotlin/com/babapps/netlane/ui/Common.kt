@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.babapps.netlane.core.model.AppConfig
+import com.babapps.netlane.core.model.laneOf
 import com.babapps.netlane.core.model.ServerProfile
 import com.babapps.netlane.core.model.Transport
 import com.babapps.netlane.data.AppGraph
@@ -106,7 +107,7 @@ fun profileName(res: Resources, config: AppConfig, id: String): String = when (i
 /** The small label for what an app uses. */
 @Composable
 fun ChoiceLabel(config: AppConfig, choice: AppChoice) = when (choice) {
-    is AppChoice.UseProfile -> Label(profileName(LocalResources.current, config, choice.profileId), LabelKind.Server)
+    is AppChoice.UseProfile -> Label(profileName(LocalResources.current, config, choice.profileId), LabelKind.Server, lane = laneOf(choice))
     AppChoice.Bypass -> Label(stringResource(R.string.common_not_routed), LabelKind.Bypass)
     AppChoice.Block -> Label(stringResource(R.string.common_blocked), LabelKind.Bad)
     AppChoice.Default -> Label(stringResource(R.string.common_default), LabelKind.Default)

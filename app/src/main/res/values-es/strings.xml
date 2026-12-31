@@ -15,7 +15,10 @@
     <string name="servers_note_no_filtering">Sin filtro</string>
     <string name="servers_note_malware_adult">Bloquea malware y sitios para adultos</string>
     <string name="servers_note_malware">Bloquea malware</string>
-    <string name="servers_note_adguard">Filtro de AdGuard</string>
+    <!-- What the three lane colours mean: a short key, and the note under AdGuard. -->
+    <string name="lane_ads">Bloquea anuncios</string>
+    <string name="lane_safe">Familia, malware</string>
+    <string name="lane_open">Sin filtro</string>
     <string name="servers_note_family">Filtro familiar</string>
     <string name="servers_plain_dns">DNS normal (sin cifrar) · %1$s</string>
     <string name="servers_no_network">sin red</string>
@@ -348,5 +351,6 @@
     <string name="whatsnew_all">Todas las notas de versión</string>
     <string name="group_title">Grupo de Telegram</string>
     <string name="whatsnew_100">La primera versión pública. ¡Gracias por probar Netlane!</string>
+    <string name="whatsnew_101">Un nuevo aspecto, con colores que muestran qué hace cada servidor.</string>
     <string name="update_prompt_text">Tus ajustes se conservan.</string>
 </resources>

@@ -15,7 +15,10 @@
     <string name="servers_note_no_filtering">بدون فلترة</string>
     <string name="servers_note_malware_adult">يحظر البرامج الضارة ومواقع البالغين</string>
     <string name="servers_note_malware">يحظر البرامج الضارة</string>
-    <string name="servers_note_adguard">فلترة AdGuard</string>
+    <!-- What the three lane colours mean: a short key, and the note under AdGuard. -->
+    <string name="lane_ads">يحظر الإعلانات</string>
+    <string name="lane_safe">عائلة، برامج ضارة</string>
+    <string name="lane_open">بدون فلترة</string>
     <string name="servers_note_family">فلتر عائلي</string>
     <string name="servers_plain_dns">DNS عادي (غير مشفّر) · %1$s</string>
     <string name="servers_no_network">لا توجد شبكة</string>
@@ -366,5 +369,6 @@
     <string name="whatsnew_all">كل ملاحظات الإصدارات</string>
     <string name="group_title">مجموعة تيليجرام</string>
     <string name="whatsnew_100">أول إصدار عام. شكرًا لتجربة Netlane!</string>
+    <string name="whatsnew_101">مظهر جديد بألوان توضح ما يفعله كل خادم.</string>
     <string name="update_prompt_text">تبقى إعداداتك كما هي.</string>
 </resources>

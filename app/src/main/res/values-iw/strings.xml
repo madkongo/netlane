@@ -15,7 +15,10 @@
     <string name="servers_note_no_filtering">ללא סינון</string>
     <string name="servers_note_malware_adult">חוסם תוכנות זדוניות ואתרים למבוגרים</string>
     <string name="servers_note_malware">חוסם תוכנות זדוניות</string>
-    <string name="servers_note_adguard">סינון של AdGuard</string>
+    <!-- What the three lane colours mean: a short key, and the note under AdGuard. -->
+    <string name="lane_ads">חוסם פרסומות</string>
+    <string name="lane_safe">משפחה, תוכנות זדוניות</string>
+    <string name="lane_open">ללא סינון</string>
     <string name="servers_note_family">סינון למשפחה</string>
     <string name="servers_plain_dns">DNS רגיל (לא מוצפן) · %1$s</string>
     <string name="servers_no_network">אין רשת</string>
@@ -348,5 +351,6 @@
     <string name="whatsnew_all">כל הערות הגרסה</string>
     <string name="group_title">קבוצת טלגרם</string>
     <string name="whatsnew_100">הגרסה הציבורית הראשונה. תודה שניסית את Netlane!</string>
+    <string name="whatsnew_101">מראה חדש, עם צבעים שמראים מה כל שרת עושה.</string>
     <string name="update_prompt_text">ההגדרות שלך יישארו כמו שהן.</string>
 </resources>

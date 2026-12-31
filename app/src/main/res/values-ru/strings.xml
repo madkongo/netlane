@@ -15,7 +15,10 @@
     <string name="servers_note_no_filtering">Без фильтрации</string>
     <string name="servers_note_malware_adult">Блокирует вредоносное ПО и сайты 18+</string>
     <string name="servers_note_malware">Блокирует вредоносное ПО</string>
-    <string name="servers_note_adguard">Фильтрация AdGuard</string>
+    <!-- What the three lane colours mean: a short key, and the note under AdGuard. -->
+    <string name="lane_ads">Блокирует рекламу</string>
+    <string name="lane_safe">Семья, вредоносное ПО</string>
+    <string name="lane_open">Без фильтра</string>
     <string name="servers_note_family">Семейный фильтр</string>
     <string name="servers_plain_dns">Обычный DNS (без шифрования) · %1$s</string>
     <string name="servers_no_network">нет сети</string>
@@ -354,5 +357,6 @@
     <string name="whatsnew_all">Все заметки о версиях</string>
     <string name="group_title">Группа в Telegram</string>
     <string name="whatsnew_100">Первая публичная версия. Спасибо, что пробуете Netlane!</string>
+    <string name="whatsnew_101">Новый вид: цвета показывают, что делает каждый сервер.</string>
     <string name="update_prompt_text">Ваши настройки сохранятся.</string>
 </resources>

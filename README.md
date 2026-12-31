@@ -17,7 +17,7 @@ A DNS server tells your apps where to find each site. Some also block ads, malwa
 
 <div align="center">
 
-<img src="docs/images/lanes.png" width="100%" alt="A kids' game uses Cloudflare Family, which blocks adult sites. The browser uses AdGuard, which blocks ads. Other apps use your default server.">
+<img src="docs/images/lanes.png" width="100%" alt="The browser uses AdGuard, which blocks ads. A kids' game uses Cloudflare Family, which blocks adult sites. Other apps use your default server.">
 
 </div>
 
@@ -53,6 +53,7 @@ A DNS server tells your apps where to find each site. Some also block ads, malwa
 - 🤖 **Auto-start** (experimental): on only while the apps you chose are open
 - 🔄 **Updates in the app:** it tells you, and installs after you tap Update
 - 💾 **Save your settings** to a file and load them on another phone
+- 🎨 **Colours** that show what each server does
 - 🌍 **Light and dark**, in English and 18 translations
 
 ## Install

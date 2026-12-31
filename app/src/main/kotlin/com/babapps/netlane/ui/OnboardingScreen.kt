@@ -1,10 +1,25 @@
 package com.babapps.netlane.ui
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.babapps.netlane.core.model.Lane
+import com.babapps.netlane.core.model.laneOf
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,9 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -68,19 +81,19 @@ fun OnboardingScreen(onAgreeVpn: (onDone: () -> Unit) -> Unit, onFinish: (openAp
         }
         when (step) {
             1 -> {
-                PrimaryButton(stringResource(R.string.onboarding_get_started)) { step = 2 }
+                LightButton(stringResource(R.string.onboarding_get_started)) { step = 2 }
                 LanguageButton(Modifier.fillMaxWidth().height(48.dp))
             }
             2 -> {
-                PrimaryButton(stringResource(R.string.onboarding_agree_continue)) {
+                LightButton(stringResource(R.string.onboarding_agree_continue)) {
                     AppGraph.config.update { it.copy(vpnDisclosureAccepted = true) }
                     onAgreeVpn { step = 3 }
                 }
                 SecondaryButton(stringResource(R.string.common_not_now)) { step = 3 }
             }
-            3 -> PrimaryButton(stringResource(R.string.onboarding_continue)) { step = 4 }
+            3 -> LightButton(stringResource(R.string.onboarding_continue)) { step = 4 }
             else -> {
-                PrimaryButton(stringResource(R.string.onboarding_choose_apps)) { onFinish(true) }
+                LightButton(stringResource(R.string.onboarding_choose_apps)) { onFinish(true) }
                 SecondaryButton(stringResource(R.string.onboarding_done)) { onFinish(false) }
             }
         }
@@ -90,16 +103,22 @@ fun OnboardingScreen(onAgreeVpn: (onDone: () -> Unit) -> Unit, onFinish: (openAp
 @Composable
 private fun StepProgress(step: Int) {
     val description = stringResource(R.string.onboarding_step_of, step, STEPS)
-    Row(Modifier.fillMaxWidth().semantics { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        repeat(STEPS) { i ->
-            Box(
-                Modifier.weight(1f).height(6.dp).background(
-                    if (i < step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-                    RoundedCornerShape(3.dp),
-                ),
-            )
-        }
-    }
+    val light = progressLight()
+    val rest = MaterialTheme.colorScheme.surfaceContainerHighest
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // One stretch of light behind all the steps: each finished step shows its own part of it.
+    Spacer(
+        Modifier.fillMaxWidth().height(6.dp).semantics { contentDescription = description }.drawBehind {
+            val gap = 6.dp.toPx()
+            val wide = (size.width - gap * (STEPS - 1)) / STEPS
+            val lit = Brush.horizontalGradient(*light, startX = 0f, endX = size.width)
+            repeat(STEPS) { i ->
+                val place = if (isRtl) STEPS - 1 - i else i
+                val brush = if (i < step) lit else SolidColor(rest)
+                drawRoundRect(brush, Offset(place * (wide + gap), 0f), Size(wide, size.height), CornerRadius(size.height / 2))
+            }
+        },
+    )
 }
 
 @Composable
@@ -107,10 +126,6 @@ private fun Title(text: String) = Text(text, fontSize = 32.sp, lineHeight = 37.s
 
 @Composable
 private fun Body(text: String) = Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-@Composable
-private fun PrimaryButton(text: String, onClick: () -> Unit) =
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
 
 @Composable
 private fun SecondaryButton(text: String, onClick: () -> Unit) =
@@ -132,9 +147,10 @@ private fun VpnStep() {
         stringResource(R.string.onboarding_vpn_fact2_title) to stringResource(R.string.onboarding_vpn_fact2_text),
         stringResource(R.string.onboarding_vpn_fact3_title) to stringResource(R.string.onboarding_vpn_fact3_text),
     )
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.fillMaxWidth().lightRim(CARD_CORNER).background(MaterialTheme.colorScheme.surfaceContainer)) {
         facts.forEachIndexed { i, (title, text) ->
-            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, groupShape(i, facts.size)).padding(16.dp)) {
+            if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                 Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -152,26 +168,36 @@ private fun DefaultServerStep() {
     val res = LocalResources.current
     Title(stringResource(R.string.onboarding_server_title))
     Body(stringResource(R.string.onboarding_server_body))
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        servers.forEachIndexed { i, server ->
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(CARD_GAP)) {
+        servers.forEach { server ->
             val isSelected = server.id == current
+            val lane = laneOf(server.id)
+            val colors = laneColors(lane)
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 68.dp)
-                    .background(
-                        if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-                        groupShape(i, servers.size),
-                    )
-                    .clickable {
+                    .laneCard(lane, isLit = isSelected)
+                    .background(if (isSelected) colors.fill else Color.Transparent)
+                    .selectable(selected = isSelected, role = Role.RadioButton) {
                         current = server.id
                         AppGraph.config.update { it.copy(defaultProfileId = server.id) }
                     }
                     .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RadioButton(selected = isSelected, onClick = null, modifier = Modifier.padding(horizontal = 8.dp))
+                RadioButton(
+                    selected = isSelected,
+                    onClick = null,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    colors = RadioButtonDefaults.colors(selectedColor = colors.text),
+                )
                 Column {
-                    Text(serverName(res, server), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                    Text(serverNote(res, server), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val text = if (isSelected) colors.text else MaterialTheme.colorScheme.onSurface
+                    Text(serverName(res, server), color = text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        serverNote(res, server),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (isSelected) colors.text else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -189,15 +215,16 @@ private fun FirstAppStep() {
 /** Auto-start exists and is optional; it is set up later, in the Apps tab. */
 @Composable
 private fun AutoStartNote() {
+    val colors = laneColors(Lane.Safe)
     Row(
-        Modifier.fillMaxWidth().padding(top = 8.dp).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(24.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().padding(top = 8.dp).lightRim(24.dp).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             BoltIcon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(36.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape).padding(8.dp),
+            tint = colors.icon,
+            modifier = Modifier.size(36.dp).background(colors.fill, CircleShape).padding(8.dp),
         )
         Column(Modifier.padding(start = 12.dp)) {
             Text(stringResource(R.string.autostart_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)

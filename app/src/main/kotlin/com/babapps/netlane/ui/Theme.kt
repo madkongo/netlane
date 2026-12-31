@@ -20,37 +20,37 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.babapps.netlane.data.AppGraph
 
-/** "Clean blue", the app's own colours. */
-private val BlueLight: ColorScheme = lightColorScheme(
-    primary = Color(0xFF0A6CFF), onPrimary = Color.White,
-    primaryContainer = Color(0xFFD9E7FF), onPrimaryContainer = Color(0xFF00317F),
-    secondary = Color(0xFF3F5B8C), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE3EEFF), onSecondaryContainer = Color(0xFF0047B3),
-    tertiary = Color(0xFF5E5E66), onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFECECF1), onTertiaryContainer = Color(0xFF3A3A44),
-    background = Color(0xFFF2F2F7), onBackground = Color(0xFF0B0B0F),
-    surface = Color(0xFFF2F2F7), onSurface = Color(0xFF0B0B0F),
-    surfaceVariant = Color(0xFFE5E5EA), onSurfaceVariant = Color(0xFF5E5E66),
+/** The logo's ground colours. Its coral, amber and blue only say what a server does: see Lanes.kt. */
+private val LanesLight: ColorScheme = lightColorScheme(
+    primary = Color(0xFF22252E), onPrimary = Color.White,
+    primaryContainer = Color(0xFFE3E5EA), onPrimaryContainer = Color(0xFF22252E),
+    secondary = Color(0xFF565B67), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE3E5EA), onSecondaryContainer = Color(0xFF22252E),
+    tertiary = Color(0xFF565B67), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFE8E9ED), onTertiaryContainer = Color(0xFF3A3E49),
+    background = Color(0xFFF3F4F6), onBackground = Color(0xFF1A1D25),
+    surface = Color(0xFFF3F4F6), onSurface = Color(0xFF1A1D25),
+    surfaceVariant = Color(0xFFE3E5EA), onSurfaceVariant = Color(0xFF565B67),
     surfaceContainerLowest = Color.White, surfaceContainerLow = Color.White, surfaceContainer = Color.White,
-    surfaceContainerHigh = Color.White, surfaceContainerHighest = Color(0xFFE5E5EA),
-    outline = Color(0xFF8E8E96), outlineVariant = Color(0xFFD1D1D6),
+    surfaceContainerHigh = Color.White, surfaceContainerHighest = Color(0xFFDDE0E6),
+    outline = Color(0xFF7D828E), outlineVariant = Color(0xFFC6C9D1),
     error = Color(0xFFC62828), onError = Color.White,
     errorContainer = Color(0xFFFDE3E1), onErrorContainer = Color(0xFF8C1D18),
 )
 
-private val BlueDark: ColorScheme = darkColorScheme(
-    primary = Color(0xFF1A6BFF), onPrimary = Color.White,
-    primaryContainer = Color(0xFF13284D), onPrimaryContainer = Color(0xFFB9D3FF),
-    secondary = Color(0xFFB9D3FF), onSecondary = Color(0xFF0B1F40),
-    secondaryContainer = Color(0xFF13284D), onSecondaryContainer = Color(0xFFB9D3FF),
-    tertiary = Color(0xFFA1A1AA), onTertiary = Color(0xFF1C1C22),
-    tertiaryContainer = Color(0xFF2A2A31), onTertiaryContainer = Color(0xFFD4D4DC),
-    background = Color(0xFF0B0B0F), onBackground = Color(0xFFF5F5F7),
-    surface = Color(0xFF0B0B0F), onSurface = Color(0xFFF5F5F7),
-    surfaceVariant = Color(0xFF2A2A31), onSurfaceVariant = Color(0xFFA1A1AA),
-    surfaceContainerLowest = Color(0xFF0B0B0F), surfaceContainerLow = Color(0xFF1C1C22), surfaceContainer = Color(0xFF1C1C22),
-    surfaceContainerHigh = Color(0xFF24242B), surfaceContainerHighest = Color(0xFF2C2C34),
-    outline = Color(0xFF6E6E78), outlineVariant = Color(0xFF3A3A44),
+private val LanesDark: ColorScheme = darkColorScheme(
+    primary = Color(0xFFF7F3EA), onPrimary = Color(0xFF22252E),
+    primaryContainer = Color(0xFF363B47), onPrimaryContainer = Color(0xFFF5F3EF),
+    secondary = Color(0xFFC3C8D3), onSecondary = Color(0xFF22252E),
+    secondaryContainer = Color(0xFF363B47), onSecondaryContainer = Color(0xFFF5F3EF),
+    tertiary = Color(0xFFB0B5C1), onTertiary = Color(0xFF22252E),
+    tertiaryContainer = Color(0xFF353A46), onTertiaryContainer = Color(0xFFDADDE5),
+    background = Color(0xFF1F2229), onBackground = Color(0xFFF5F3EF),
+    surface = Color(0xFF1F2229), onSurface = Color(0xFFF5F3EF),
+    surfaceVariant = Color(0xFF363B47), onSurfaceVariant = Color(0xFFB0B5C1),
+    surfaceContainerLowest = Color(0xFF1A1D24), surfaceContainerLow = Color(0xFF262A34), surfaceContainer = Color(0xFF262A34),
+    surfaceContainerHigh = Color(0xFF2E323D), surfaceContainerHighest = Color(0xFF3A3F4C),
+    outline = Color(0xFF7F8592), outlineVariant = Color(0xFF4A505E),
     error = Color(0xFFFF8A80), onError = Color(0xFF3B0907),
     errorContainer = Color(0xFF5C1A16), onErrorContainer = Color(0xFFFFDAD6),
 )
@@ -80,8 +80,8 @@ fun BabaTheme(content: @Composable () -> Unit) {
     val colors = when {
         config.useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> BlueDark
-        else -> BlueLight
+        dark -> LanesDark
+        else -> LanesLight
     }
     MaterialTheme(colorScheme = colors, content = content)
 }

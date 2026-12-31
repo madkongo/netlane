@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -45,12 +45,15 @@ import com.babapps.netlane.core.model.BuiltInServers
 import com.babapps.netlane.core.model.NextDns
 import com.babapps.netlane.core.model.ServerAddress
 import com.babapps.netlane.core.model.ServerProfile
+import com.babapps.netlane.core.model.laneOf
 import com.babapps.netlane.core.model.LockedAction
 import com.babapps.netlane.data.AppGraph
 import com.babapps.netlane.core.engine.Speed
 import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import com.babapps.netlane.vpn.TunnelControl
+import com.babapps.netlane.vpn.TunnelStatus
 import com.babapps.netlane.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -74,6 +77,8 @@ fun ServersScreen(modifier: Modifier = Modifier) {
     var deleting by remember { mutableStateOf<ServerProfile?>(null) }
     val builtInIds = remember { BuiltInServers.all.map { it.id }.toSet() }
     val profiles = config.allProfiles
+    val status by TunnelControl.status.collectAsStateWithLifecycle()
+    val running = status is TunnelStatus.Running
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         ScreenHeader(stringResource(R.string.servers_title), stringResource(R.string.servers_subtitle)) {
@@ -107,14 +112,14 @@ fun ServersScreen(modifier: Modifier = Modifier) {
                     gate.check(LockedAction.Change) { AppGraph.config.update { it.copy(defaultProfileId = id) } }
                 } }
             }
-            itemsIndexed(profiles, key = { _, p -> p.id }) { i, profile ->
+            item { LaneKey(Modifier.padding(start = 4.dp, bottom = 12.dp)) }
+            items(profiles, key = { it.id }) { profile ->
                 ServerRow(
                     profile = profile,
                     isDefault = profile.id == config.defaultProfileId,
                     result = results[profile.id],
                     canDelete = profile.id !in builtInIds,
-                    index = i,
-                    count = profiles.size,
+                    isLit = running,
                     onTest = {
                         results[profile.id] = TestResult.Testing
                         scope.launch { results[profile.id] = test(profile.id) }
@@ -229,13 +234,12 @@ private fun ServerRow(
     isDefault: Boolean,
     result: TestResult?,
     canDelete: Boolean,
-    index: Int,
-    count: Int,
+    isLit: Boolean,
     onTest: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val res = LocalResources.current
-    GroupRow(index, count) {
+    LaneRow(laneOf(profile.id), Modifier.padding(bottom = CARD_GAP), isLit) {
         Column(Modifier.weight(1f).padding(end = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -344,7 +348,7 @@ private fun NetworkRules(config: AppConfig) {
         GroupRow(i, NETWORK_SLOTS.size, onClick = { gate.check(LockedAction.Change) { editing = match } }) {
             Text(stringResource(slotTitle(match)), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             if (rule == null) Label(stringResource(R.string.servers_main_server), LabelKind.Default)
-            else Label(profileName(res, config, rule.profileId), LabelKind.Server)
+            else Label(profileName(res, config, rule.profileId), LabelKind.Server, lane = laneOf(rule.profileId))
         }
     }
     editing?.let { match ->

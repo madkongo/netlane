@@ -15,7 +15,10 @@
     <string name="servers_note_no_filtering">Không lọc</string>
     <string name="servers_note_malware_adult">Chặn phần mềm độc hại, trang người lớn</string>
     <string name="servers_note_malware">Chặn phần mềm độc hại</string>
-    <string name="servers_note_adguard">Bộ lọc AdGuard</string>
+    <!-- What the three lane colours mean: a short key, and the note under AdGuard. -->
+    <string name="lane_ads">Chặn quảng cáo</string>
+    <string name="lane_safe">Gia đình, mã độc</string>
+    <string name="lane_open">Không lọc</string>
     <string name="servers_note_family">Bộ lọc gia đình</string>
     <string name="servers_plain_dns">DNS thường (không mã hóa) · %1$s</string>
     <string name="servers_no_network">không có mạng</string>
@@ -336,5 +339,6 @@
     <string name="whatsnew_all">Tất cả ghi chú phát hành</string>
     <string name="group_title">Nhóm Telegram</string>
     <string name="whatsnew_100">Phiên bản công khai đầu tiên. Cảm ơn bạn đã dùng thử Netlane!</string>
+    <string name="whatsnew_101">Giao diện mới, với màu sắc cho biết mỗi máy chủ làm gì.</string>
     <string name="update_prompt_text">Cài đặt của bạn được giữ nguyên.</string>
 </resources>

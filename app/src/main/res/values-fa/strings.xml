@@ -15,7 +15,10 @@
     <string name="servers_note_no_filtering">بدون فیلتر</string>
     <string name="servers_note_malware_adult">بدافزار و سایت‌های بزرگسالان را مسدود می‌کند</string>
     <string name="servers_note_malware">بدافزار را مسدود می‌کند</string>
-    <string name="servers_note_adguard">فیلتر AdGuard</string>
+    <!-- What the three lane colours mean: a short key, and the note under AdGuard. -->
+    <string name="lane_ads">تبلیغات را مسدود می‌کند</string>
+    <string name="lane_safe">خانواده، بدافزار</string>
+    <string name="lane_open">بدون فیلتر</string>
     <string name="servers_note_family">فیلتر خانواده</string>
     <string name="servers_plain_dns">DNS ساده (رمزگذاری‌نشده) · %1$s</string>
     <string name="servers_no_network">شبکه‌ای نیست</string>
@@ -342,5 +345,6 @@
     <string name="whatsnew_all">همهٔ یادداشت‌های انتشار</string>
     <string name="group_title">گروه تلگرام</string>
     <string name="whatsnew_100">نخستین نسخهٔ عمومی. ممنون که Netlane را امتحان می‌کنید!</string>
+    <string name="whatsnew_101">ظاهری تازه، با رنگ‌هایی که نشان می‌دهند هر سرور چه می‌کند.</string>
     <string name="update_prompt_text">تنظیمات شما دست‌نخورده می‌ماند.</string>
 </resources>

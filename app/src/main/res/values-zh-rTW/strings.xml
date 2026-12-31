@@ -15,7 +15,10 @@
     <string name="servers_note_no_filtering">不過濾</string>
     <string name="servers_note_malware_adult">封鎖惡意軟體和成人網站</string>
     <string name="servers_note_malware">封鎖惡意軟體</string>
-    <string name="servers_note_adguard">AdGuard 過濾</string>
+    <!-- What the three lane colours mean: a short key, and the note under AdGuard. -->
+    <string name="lane_ads">封鎖廣告</string>
+    <string name="lane_safe">家庭、惡意軟體</string>
+    <string name="lane_open">不過濾</string>
     <string name="servers_note_family">家庭過濾</string>
     <string name="servers_plain_dns">一般 DNS（未加密）· %1$s</string>
     <string name="servers_no_network">沒有網路</string>
@@ -336,5 +339,6 @@
     <string name="whatsnew_all">所有版本資訊</string>
     <string name="group_title">Telegram 群組</string>
     <string name="whatsnew_100">第一個公開版本。感謝試用 Netlane！</string>
+    <string name="whatsnew_101">全新外觀，用顏色顯示每個伺服器的作用。</string>
     <string name="update_prompt_text">你的設定會保留不變。</string>
 </resources>

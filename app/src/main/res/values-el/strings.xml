@@ -15,7 +15,10 @@
     <string name="servers_note_no_filtering">Χωρίς φίλτρο</string>
     <string name="servers_note_malware_adult">Αποκλείει κακόβουλο λογισμικό και ιστοτόπους για ενηλίκους</string>
     <string name="servers_note_malware">Αποκλείει κακόβουλο λογισμικό</string>
-    <string name="servers_note_adguard">Φίλτρο AdGuard</string>
+    <!-- What the three lane colours mean: a short key, and the note under AdGuard. -->
+    <string name="lane_ads">Αποκλείει διαφημίσεις</string>
+    <string name="lane_safe">Οικογένεια, κακόβουλα</string>
+    <string name="lane_open">Χωρίς φίλτρο</string>
     <string name="servers_note_family">Οικογενειακό φίλτρο</string>
     <string name="servers_plain_dns">Απλό DNS (χωρίς κρυπτογράφηση) · %1$s</string>
     <string name="servers_no_network">χωρίς δίκτυο</string>
@@ -342,5 +345,6 @@
     <string name="whatsnew_all">Όλες οι σημειώσεις εκδόσεων</string>
     <string name="group_title">Ομάδα Telegram</string>
     <string name="whatsnew_100">Η πρώτη δημόσια έκδοση. Ευχαριστούμε που δοκιμάζεις το Netlane!</string>
+    <string name="whatsnew_101">Νέα εμφάνιση, με χρώματα που δείχνουν τι κάνει κάθε διακομιστής.</string>
     <string name="update_prompt_text">Οι ρυθμίσεις σου μένουν ως έχουν.</string>
 </resources>

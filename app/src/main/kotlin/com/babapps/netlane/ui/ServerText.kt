@@ -18,7 +18,7 @@ private fun builtInNote(id: String): Int? = when (id) {
     "cloudflare", "google", "controld" -> R.string.servers_note_no_filtering
     "cloudflare-family" -> R.string.servers_note_malware_adult
     "quad9" -> R.string.servers_note_malware
-    "adguard" -> R.string.servers_note_adguard
+    "adguard" -> R.string.lane_ads
     "adguard-family", "cleanbrowsing-family" -> R.string.servers_note_family
     else -> null
 }
@@ -29,6 +29,10 @@ fun serverName(res: Resources, profile: ServerProfile): String =
 
 /** The one-line note under a server's name ("No filtering"); a custom server's own note as it was saved. */
 fun serverNote(res: Resources, profile: ServerProfile): String = builtInNote(profile.id)?.let(res::getString) ?: profile.description
+
+/** [serverNote] for a narrow row: one or two words. */
+fun shortServerNote(res: Resources, profile: ServerProfile): String =
+    if (BuiltInServers.filterOf(profile.id) == BuiltInServers.Filter.Family) res.getString(R.string.servers_note_family) else serverNote(res, profile)
 
 /** A pick-one row for a server. */
 fun <T> serverChoice(res: Resources, value: T, profile: ServerProfile) = Choice(value, serverName(res, profile), serverNote(res, profile))

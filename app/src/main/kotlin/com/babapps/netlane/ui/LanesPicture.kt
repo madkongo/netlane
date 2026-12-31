@@ -36,23 +36,40 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.hypot
 import kotlin.math.min
 
-/** One light trail: [edge] and [core] are the strand's outside and middle, [glow] the light around it, [rim] a tile's outline. */
-private class Light(val edge: Color, val core: Color, val glow: Color) {
-    val rim = core.copy(alpha = 0.75f)
-}
+/** One light trail: [edge] and [core] are the strand's outside and middle, [glow] the light around it, [mark] and [rim] what is drawn on a tile. */
+private class Light(val edge: Color, val core: Color, val glow: Color, val mark: Color = core, val rim: Color = core.copy(alpha = 0.75f))
 
-private val RED = Light(Color(0xFFD63A28), Color(0xFFFFC4A0), Color(0xFFFF462D))
-private val DEEP_RED = Light(Color(0xFFA82216), Color(0xFFF0704C), Color(0xFFFF321E))
-private val WHITE = Light(Color(0xFFD9A066), Color.White, Color(0xFFFFC27A))
-private val AMBER = Light(Color(0xFFB87A3A), Color(0xFFF6DC9C), Color(0xFFFFBE6E))
-private val BLUE = Light(Color(0xFF1A56C8), Color(0xFFCFE2FF), Color(0xFF3278FF))
-private val AZURE = Light(Color(0xFF1238A0), Color(0xFF5FA0F5), Color(0xFF2864FF))
+private class Scene(
+    val red: Light, val deepRed: Light, val white: Light, val amber: Light, val blue: Light, val azure: Light,
+    val panel: List<Color>, val panelRim: Color, val tile: Color,
+    /** Light adds up on a dark ground; on a light one it can only tint. */
+    val glowMode: BlendMode, val glowStrength: Float,
+)
 
-// The icon's own night background, the same in the light and the dark theme.
-private val PANEL_TOP = Color(0xFF262A33)
-private val PANEL_BOTTOM = Color(0xFF1A1D24)
-private val PANEL_RIM = Color(0x1FFFFFFF)
-private val TILE = Color(0xFF2F3440)
+private val NIGHT = Scene(
+    red = Light(Color(0xFFD63A28), Color(0xFFFFC4A0), Color(0xFFFF462D)),
+    deepRed = Light(Color(0xFFA82216), Color(0xFFF0704C), Color(0xFFFF321E)),
+    white = Light(Color(0xFFD9A066), Color.White, Color(0xFFFFC27A)),
+    amber = Light(Color(0xFFB87A3A), Color(0xFFF6DC9C), Color(0xFFFFBE6E)),
+    blue = Light(Color(0xFF1A56C8), Color(0xFFCFE2FF), Color(0xFF3278FF)),
+    azure = Light(Color(0xFF1238A0), Color(0xFF5FA0F5), Color(0xFF2864FF)),
+    panel = listOf(Color(0xFF262A33), Color(0xFF1A1D24)), panelRim = Color(0x1FFFFFFF), tile = Color(0xFF2F3440),
+    glowMode = BlendMode.Screen, glowStrength = 1f,
+)
+
+/** The same colours as the lanes on Home in the light theme. */
+private val DAY = Scene(
+    red = dayLight(edge = 0xFFEE4F32, core = 0xFFFFC2AE, mark = 0xFFE8492D),
+    deepRed = dayLight(edge = 0xFFEC4A2E, core = 0xFFF4674A, mark = 0xFFE8492D),
+    white = dayLight(edge = 0xFFF4B03A, core = 0xFFFFFCF0, mark = 0xFFDD9420),
+    amber = dayLight(edge = 0xFFF0A92F, core = 0xFFF9C452, mark = 0xFFDD9420),
+    blue = dayLight(edge = 0xFF2F6FF2, core = 0xFFD3ECFF, mark = 0xFF2F6BE0),
+    azure = dayLight(edge = 0xFF2F6FF0, core = 0xFF4C8DF5, mark = 0xFF2F6BE0),
+    panel = listOf(Color.White, Color(0xFFFAFBFC)), panelRim = Color(0x14000000), tile = Color.White,
+    glowMode = BlendMode.SrcOver, glowStrength = 0.4f,
+)
+
+private fun dayLight(edge: Long, core: Long, mark: Long) = Light(Color(edge), Color(core), glow = Color(edge), mark = Color(mark), rim = Color(mark))
 
 private val PANEL_SHAPE = RoundedCornerShape(32.dp)
 private val PANEL_HEIGHT = 220.dp
@@ -70,10 +87,11 @@ private const val CURVE_POINTS = 64
 fun LanesPicture(modifier: Modifier = Modifier) {
     // Apps on the reading side, servers on the far side: mirrored for right-to-left languages.
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val scene = if (isDarkTheme) NIGHT else DAY
     Spacer(
         modifier.fillMaxWidth().height(PANEL_HEIGHT).clip(PANEL_SHAPE)
-            .background(Brush.linearGradient(listOf(PANEL_TOP, PANEL_BOTTOM)))
-            .border(1.dp, PANEL_RIM, PANEL_SHAPE)
+            .background(Brush.linearGradient(scene.panel))
+            .border(1.dp, scene.panelRim, PANEL_SHAPE)
             .graphicsLayer { if (isRtl) scaleX = -1f }
             .drawWithCache {
                 val tile = TILE_SIZE.toPx()
@@ -83,21 +101,21 @@ fun LanesPicture(modifier: Modifier = Modifier) {
                 val red = lane(0, 0, RED_SWAY)
                 val blue = lane(2, 1)
                 val amber = lane(1, 2)
-                val redGlow = glowPaints(RED.glow)
-                val blueGlow = glowPaints(BLUE.glow)
-                val amberGlow = glowPaints(WHITE.glow)
+                val redGlow = glowPaints(scene, scene.red.glow)
+                val blueGlow = glowPaints(scene, scene.blue.glow)
+                val amberGlow = glowPaints(scene, scene.white.glow)
                 onDrawBehind {
-                    drawLane(red, redGlow, RED, DEEP_RED)
-                    drawLane(blue, blueGlow, BLUE, AZURE)
-                    drawPath(amber.main, PANEL_BOTTOM.copy(alpha = 0.7f), style = Stroke(LANE_WIDTH.toPx() + 7.dp.toPx()))
-                    drawLane(amber, amberGlow, WHITE, AMBER)
-                    listOf(RED, WHITE, BLUE).forEachIndexed { row, light ->
+                    drawLane(red, redGlow, scene.red, scene.deepRed)
+                    drawLane(blue, blueGlow, scene.blue, scene.azure)
+                    drawPath(amber.main, scene.panel.last().copy(alpha = 0.7f), style = Stroke(LANE_WIDTH.toPx() + 7.dp.toPx()))
+                    drawLane(amber, amberGlow, scene.white, scene.amber)
+                    listOf(scene.red, scene.white, scene.blue).forEachIndexed { row, light ->
                         val center = spot(-1, row)
-                        drawTile(center, 14.dp, light)
+                        drawTile(center, 14.dp, light, scene.tile)
                         // The marks themselves are not mirrored.
-                        scale(if (isRtl) -1f else 1f, 1f, center) { drawGlyph(row, center, light.core) }
+                        scale(if (isRtl) -1f else 1f, 1f, center) { drawGlyph(row, center, light.mark) }
                     }
-                    listOf(RED, BLUE, WHITE).forEachIndexed { row, light -> drawServer(spot(1, row), light) }
+                    listOf(scene.red, scene.blue, scene.white).forEachIndexed { row, light -> drawServer(spot(1, row), light, scene.tile) }
                 }
             },
     )
@@ -144,14 +162,14 @@ private fun DrawScope.drawLane(lane: Strands, glow: List<Paint>, main: Light, si
 }
 
 /** Light fading out around a strand: a wide soft halo, then a tight bright one. */
-private fun Density.glowPaints(color: Color): List<Paint> = listOf(
+private fun Density.glowPaints(scene: Scene, color: Color): List<Paint> = listOf(
     Triple(26.dp, 18.dp, 0.30f), Triple(14.dp, 8.dp, 0.38f), Triple(10.dp, 3.dp, 0.5f),
 ).map { (width, blur, alpha) ->
     Paint().also {
-        it.color = color.copy(alpha = alpha)
+        it.color = color.copy(alpha = alpha * scene.glowStrength)
         it.style = PaintingStyle.Stroke
         it.strokeWidth = width.toPx()
-        it.blendMode = BlendMode.Screen
+        it.blendMode = scene.glowMode
         it.asFrameworkPaint().maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.NORMAL)
     }
 }
@@ -200,22 +218,22 @@ private fun DrawScope.drawGlyph(row: Int, center: Offset, color: Color) {
 }
 
 /** A server: a box of two units, each with a status light. */
-private fun DrawScope.drawServer(center: Offset, light: Light) {
+private fun DrawScope.drawServer(center: Offset, light: Light, tile: Color) {
     val side = TILE_SIZE.toPx()
-    drawTile(center, 9.dp, light)
+    drawTile(center, 9.dp, light, tile)
     drawLine(light.rim, center - Offset(side / 2, 0f), center + Offset(side / 2, 0f), RIM_WIDTH.toPx())
     listOf(-side / 4, side / 4).forEach { dy ->
         val unit = center + Offset(0f, dy)
-        drawCircle(light.core, 2.5.dp.toPx(), unit - Offset(13.dp.toPx(), 0f))
+        drawCircle(light.mark, 2.5.dp.toPx(), unit - Offset(13.dp.toPx(), 0f))
         drawLine(light.rim, unit + Offset(3.dp.toPx(), 0f), unit + Offset(14.dp.toPx(), 0f), 2.dp.toPx(), StrokeCap.Round)
     }
 }
 
-private fun DrawScope.drawTile(center: Offset, corner: Dp, light: Light) {
+private fun DrawScope.drawTile(center: Offset, corner: Dp, light: Light, tile: Color) {
     val size = Size(TILE_SIZE.toPx(), TILE_SIZE.toPx())
     val topLeft = center - Offset(size.width / 2, size.height / 2)
     val radius = CornerRadius(corner.toPx())
-    drawRoundRect(TILE, topLeft, size, radius)
+    drawRoundRect(tile, topLeft, size, radius)
     drawRoundRect(light.glow.copy(alpha = 0.16f), topLeft, size, radius)
     drawRoundRect(light.rim, topLeft, size, radius, style = Stroke(RIM_WIDTH.toPx()))
 }
