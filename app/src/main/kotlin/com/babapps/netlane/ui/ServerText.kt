@@ -1,5 +1,6 @@
 package com.babapps.netlane.ui
 
+import com.babapps.netlane.core.model.laneOf
 import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.babapps.netlane.R
@@ -35,7 +36,7 @@ fun shortServerNote(res: Resources, profile: ServerProfile): String =
     if (BuiltInServers.filterOf(profile.id) == BuiltInServers.Filter.Family) res.getString(R.string.servers_note_family) else serverNote(res, profile)
 
 /** A pick-one row for a server. */
-fun <T> serverChoice(res: Resources, value: T, profile: ServerProfile) = Choice(value, serverName(res, profile), serverNote(res, profile))
+fun <T> serverChoice(res: Resources, value: T, profile: ServerProfile) = Choice(value, serverName(res, profile), serverNote(res, profile), laneOf(profile.id))
 
 @StringRes
 fun groupLabel(group: AppGroup): Int = when (group) {

@@ -1,5 +1,6 @@
 package com.babapps.netlane.ui
 
+import com.babapps.netlane.core.model.Lane
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -27,10 +28,10 @@ import androidx.compose.ui.unit.dp
 import com.babapps.netlane.R
 
 /** Where a tip can go. Each opens in the browser, so no payment code is in the app. */
-private enum class SupportOption(@param:StringRes val label: Int, @param:DrawableRes val icon: Int, val url: String) {
-    KoFi(R.string.support_kofi, R.drawable.ic_support_heart, "https://ko-fi.com/madkongo"),
-    PayPal(R.string.support_paypal, R.drawable.ic_support_card, "https://paypal.me/MadKongo"),
-    BuyMeACoffee(R.string.support_buymeacoffee, R.drawable.ic_support_coffee, "https://buymeacoffee.com/madkongo"),
+private enum class SupportOption(@param:StringRes val label: Int, @param:DrawableRes val icon: Int, val url: String, val colour: Lane) {
+    KoFi(R.string.support_kofi, R.drawable.ic_support_heart, "https://ko-fi.com/madkongo", Lane.Ads),
+    PayPal(R.string.support_paypal, R.drawable.ic_support_card, "https://paypal.me/MadKongo", Lane.Open),
+    BuyMeACoffee(R.string.support_buymeacoffee, R.drawable.ic_support_coffee, "https://buymeacoffee.com/madkongo", Lane.Safe),
 }
 
 @Composable
@@ -40,12 +41,12 @@ fun SupportDialog(onDismiss: () -> Unit) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             MutedText(stringResource(R.string.support_body))
             Spacer(Modifier.height(16.dp))
-            SupportOption.entries.forEachIndexed { i, option ->
-                GroupRow(i, SupportOption.entries.size, onClick = {
+            SupportOption.entries.forEach { option ->
+                LaneRow(option.colour, Modifier.padding(bottom = CARD_GAP), onClick = {
                     onDismiss()
                     openPage(context, option.url)
                 }) {
-                    Icon(painterResource(option.icon), contentDescription = null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+                    Icon(painterResource(option.icon), contentDescription = null, Modifier.size(24.dp), tint = laneColors(option.colour).icon)
                     Column(Modifier.weight(1f).padding(start = 16.dp)) {
                         Text(stringResource(option.label), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                         MutedText(stringResource(R.string.support_opens_in_browser))

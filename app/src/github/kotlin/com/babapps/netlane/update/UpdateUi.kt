@@ -1,13 +1,14 @@
 package com.babapps.netlane.update
 
+import com.babapps.netlane.ui.LightButton
+import com.babapps.netlane.ui.lightRim
+import com.babapps.netlane.ui.CARD_CORNER
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,7 +63,7 @@ fun UpdateCard() {
     val release = releaseOf(state) ?: return
     Row(
         Modifier.fillMaxWidth().padding(top = 16.dp)
-            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(20.dp))
+            .lightRim(CARD_CORNER).background(MaterialTheme.colorScheme.surfaceContainer)
             .heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -70,9 +71,8 @@ fun UpdateCard() {
             Text(
                 stringResource(R.string.update_available, ltr(release.version)),
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
-            statusText(state)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer) }
+            statusText(state)?.let { MutedText(it) }
         }
         UpdateButton(state)
     }
@@ -99,12 +99,12 @@ fun UpdatePrompt() {
         },
         dismissText = stringResource(R.string.common_not_now),
         dismissOnOutside = false,
-    ) { Text(stringResource(R.string.update_prompt_text)) }
+    ) { MutedText(stringResource(R.string.update_prompt_text)) }
 }
 
 @Composable
 private fun UpdateButton(state: UpdateState) {
-    if (state is UpdateState.Available) Button(onClick = { Updates.install(state.release) }) { Text(stringResource(R.string.update_button)) }
+    if (state is UpdateState.Available) LightButton(stringResource(R.string.update_button), isWide = false) { Updates.install(state.release) }
 }
 
 private fun releaseOf(state: UpdateState): Release? = when (state) {

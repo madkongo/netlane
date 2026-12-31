@@ -1,5 +1,6 @@
 package com.babapps.netlane.ui
 
+import com.babapps.netlane.core.model.Lane
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,18 +54,18 @@ fun LogScreen(modifier: Modifier = Modifier) {
                 Text(stringResource(R.string.log_clear), fontWeight = FontWeight.SemiBold) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatTile(stringResource(R.string.log_stat_lookups), localNumber(stats.total), Modifier.weight(1f))
-            StatTile(stringResource(R.string.log_stat_matched), stringResource(R.string.log_percent, stats.identifiedPercent), Modifier.weight(1f))
-            StatTile(stringResource(R.string.log_stat_failed), localNumber(stats.failed), Modifier.weight(1f), alert = stats.failed > 0)
+            StatTile(stringResource(R.string.log_stat_lookups), localNumber(stats.total), Lane.Open, Modifier.weight(1f))
+            StatTile(stringResource(R.string.log_stat_matched), stringResource(R.string.log_percent, stats.identifiedPercent), Lane.Safe, Modifier.weight(1f))
+            StatTile(stringResource(R.string.log_stat_failed), localNumber(stats.failed), Lane.Ads, Modifier.weight(1f), alert = stats.failed > 0)
         }
         if (!config.logQueries) {
             Row(
                 Modifier.fillMaxWidth().padding(top = 12.dp)
-                    .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(20.dp))
+                    .background(laneColors(Lane.Safe).fill, RoundedCornerShape(20.dp))
                     .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.log_off), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.log_off), Modifier.weight(1f), color = laneColors(Lane.Safe).text, fontWeight = FontWeight.SemiBold)
                 TextButton(onClick = { AppGraph.config.update { it.copy(logQueries = true) } }) { Text(stringResource(R.string.log_turn_on), fontWeight = FontWeight.SemiBold) }
             }
         }
@@ -91,10 +92,10 @@ private fun SkippingApps(events: List<QueryEvent>) {
                 ?: res.getString(R.string.log_skips_note, label)
         },
         Modifier.fillMaxWidth().padding(top = 12.dp)
-            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(20.dp))
+            .background(laneColors(Lane.Safe).fill, RoundedCornerShape(20.dp))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = laneColors(Lane.Safe).text,
     )
 }
 
@@ -105,13 +106,13 @@ private const val MAX_SKIPPING_APPS = 3
 private fun localNumber(n: Number): String = String.format(LocalConfiguration.current.locales[0], "%d", n)
 
 @Composable
-private fun StatTile(label: String, value: String, modifier: Modifier, alert: Boolean = false) {
-    Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(20.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
+private fun StatTile(label: String, value: String, colour: Lane, modifier: Modifier, alert: Boolean = false) {
+    Column(modifier.laneCard(colour).padding(horizontal = 14.dp, vertical = 12.dp)) {
         Text(
             value,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = if (alert) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            color = if (alert) MaterialTheme.colorScheme.error else laneColors(colour).text,
         )
         MutedText(label, maxLines = 1)
     }

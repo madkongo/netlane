@@ -1,5 +1,11 @@
 package com.babapps.netlane.ui
 
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,8 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -110,7 +114,7 @@ fun Label(text: String, kind: LabelKind, modifier: Modifier = Modifier, lane: La
     val c = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(8.dp)
     val (bg, fg) = when (kind) {
-        LabelKind.Server -> if (lane == Lane.None) c.secondaryContainer to c.onSecondaryContainer else laneColors(lane).let { it.fill to it.text }
+        LabelKind.Server -> laneColors(lane).let { it.fill to it.text }
         LabelKind.Default -> c.tertiaryContainer to c.onTertiaryContainer
         LabelKind.Bypass -> Color.Transparent to c.onSurfaceVariant
         LabelKind.Good -> c.secondaryContainer to c.onSecondaryContainer
@@ -184,22 +188,24 @@ fun BabaTextField(
 @Composable
 fun <T> PillSwitcher(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(24.dp)).padding(4.dp),
+        modifier.fillMaxWidth().selectableGroup().background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(24.dp)).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEach { (value, text) ->
             val isSelected = value == selected
             Box(
                 Modifier.weight(1f).heightIn(min = 40.dp)
-                    .background(if (isSelected) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent, RoundedCornerShape(20.dp))
-                    .clickable { onSelect(value) },
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(if (isSelected) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent)
+                    .let { if (isSelected) it.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(20.dp)) else it }
+                    .selectable(selected = isSelected, role = Role.Tab) { onSelect(value) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text,
                     fontSize = 14.sp,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
                 )
@@ -208,8 +214,10 @@ fun <T> PillSwitcher(options: List<Pair<T, String>>, selected: T, onSelect: (T) 
     }
 }
 
+private val DIALOG_CORNER = 28.dp
+
 /**
- * Every pop-up in Netlane: rounded sheet, bold title, filled main button and a quiet second one.
+ * Every pop-up in Netlane: rounded sheet framed in the lanes' light, bold title, the main button and a quiet second one.
  * [dismissOnOutside] false is for the Play disclosures, which must be answered.
  */
 @Composable
@@ -222,44 +230,47 @@ fun BabaDialog(
     dismissText: String? = stringResource(R.string.common_cancel),
     dismissOnOutside: Boolean = true,
     destructive: Boolean = false,
-    /** An X at the top corner closes it, in place of the bottom dismiss button (pick-one dialogs). */
-    closeIcon: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.lightRim(DIALOG_CORNER),
         properties = DialogProperties(dismissOnClickOutside = dismissOnOutside),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(DIALOG_CORNER),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f), fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)
-                if (closeIcon) {
-                    IconButton(onClick = onDismiss, modifier = Modifier.offset(x = 12.dp)) {
-                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_cancel))
-                    }
-                }
-            }
-        },
+        title = { DialogTitle(title) },
         text = content,
         confirmButton = {
             if (confirmText != null) {
-                Button(
-                    onClick = onConfirm,
-                    enabled = confirmEnabled,
-                    modifier = Modifier.heightIn(min = 44.dp),
-                    colors = if (destructive) {
-                        ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
-                    } else {
-                        ButtonDefaults.buttonColors()
-                    },
-                ) {
-                    Text(confirmText, fontWeight = FontWeight.SemiBold)
-                }
+                LightButton(confirmText, isWide = false, isEnabled = confirmEnabled, isDanger = destructive, onClick = onConfirm)
             }
         },
-        dismissButton = dismissText?.takeUnless { closeIcon }?.let { { TextButton(onClick = onDismiss) { Text(it, fontWeight = FontWeight.SemiBold) } } },
+        dismissButton = dismissText?.let { { TextButton(onClick = onDismiss) { Text(it, fontWeight = FontWeight.SemiBold) } } },
     )
+}
+
+@Composable
+private fun DialogTitle(text: String, modifier: Modifier = Modifier) =
+    Text(text, modifier, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)
+
+/** The pick-one pop-ups: an X at the top corner closes them, so there is no row of buttons at the bottom. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PickDialog(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.lightRim(DIALOG_CORNER).background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 24.dp),
+        ) {
+            Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                DialogTitle(title, Modifier.weight(1f))
+                IconButton(onClick = onDismiss, modifier = Modifier.offset(x = 12.dp)) {
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_cancel))
+                }
+            }
+            content()
+        }
+    }
 }
 
 /** The auto-start mark: a lightning bolt (material-icons-core has none). */

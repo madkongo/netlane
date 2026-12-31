@@ -1,5 +1,6 @@
 package com.babapps.netlane.ui
 
+import com.babapps.netlane.core.model.Lane
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,15 +11,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
 import com.babapps.netlane.core.store.AppGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
@@ -74,12 +71,12 @@ private fun AppListConsent(modifier: Modifier) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         ScreenHeader(stringResource(R.string.apps_title))
         Column(
-            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(28.dp)).padding(20.dp),
+            Modifier.fillMaxWidth().lightRim(28.dp).background(MaterialTheme.colorScheme.surfaceContainer).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.apps_consent_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             MutedText(stringResource(R.string.apps_consent_body))
-            Button(onClick = { asking = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.apps_show_my_apps), fontWeight = FontWeight.SemiBold) }
+            LightButton(stringResource(R.string.apps_show_my_apps), isWide = false) { asking = true }
         }
     }
     if (asking) {
@@ -165,7 +162,7 @@ private fun AppsList(config: AppConfig, modifier: Modifier) {
         ChoiceDialog(
             title = pluralStringResource(R.plurals.apps_set_all_title, apps.size, apps.size),
             // Nothing pre-selected: the apps may differ.
-            choices = appChoices(res, config).map { Choice<AppChoice?>(it.value, it.title, it.subtitle) },
+            choices = appChoices(res, config).map { Choice<AppChoice?>(it.value, it.title, it.subtitle, it.lane) },
             selected = null,
             onPick = { choice -> if (choice != null) gate.check(guardFor(choice)) { setRules(apps.map { it.packageName }, choice) }; settingAll = null },
             onDismiss = { settingAll = null },
@@ -243,7 +240,7 @@ private fun AppRow(app: InstalledApp, config: AppConfig, choice: AppChoice, seen
             Icon(
                 BoltIcon,
                 contentDescription = stringResource(R.string.autostart_title),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = laneColors(Lane.Safe).icon,
                 modifier = Modifier.padding(end = 6.dp).size(18.dp),
             )
         }
@@ -275,10 +272,8 @@ private fun activityNote(res: Resources, config: AppConfig, seen: AppActivity?):
 private fun GroupChips(apps: List<InstalledApp>, selected: AppGroup?, onSelect: (AppGroup?) -> Unit) {
     val present = remember(apps) { AppGroup.entries.filter { g -> apps.any { it.group == g } } }
     if (present.isEmpty()) return
-    val scheme = MaterialTheme.colorScheme
-    val colors = FilterChipDefaults.filterChipColors(selectedContainerColor = scheme.primary, selectedLabelColor = scheme.onPrimary)
     LazyRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { FilterChip(selected == null, colors = colors, onClick = { onSelect(null) }, label = { Text(stringResource(R.string.apps_group_all)) }) }
-        items(present) { g -> FilterChip(selected == g, colors = colors, onClick = { onSelect(if (selected == g) null else g) }, label = { Text(stringResource(groupLabel(g))) }) }
+        item { FilterChip(selected == null, onClick = { onSelect(null) }, label = { Text(stringResource(R.string.apps_group_all)) }) }
+        items(present) { g -> FilterChip(selected == g, onClick = { onSelect(if (selected == g) null else g) }, label = { Text(stringResource(groupLabel(g))) }) }
     }
 }

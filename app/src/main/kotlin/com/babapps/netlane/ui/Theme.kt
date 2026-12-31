@@ -20,12 +20,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.babapps.netlane.data.AppGraph
 
-/** The logo's ground colours. Its coral, amber and blue only say what a server does: see Lanes.kt. */
+/** The logo's ground colours, with its blue for controls. What coral, amber and blue say about a server: see Lanes.kt. */
 private val LanesLight: ColorScheme = lightColorScheme(
-    primary = Color(0xFF22252E), onPrimary = Color.White,
-    primaryContainer = Color(0xFFE3E5EA), onPrimaryContainer = Color(0xFF22252E),
+    primary = Color(0xFF2A62D6), onPrimary = Color.White,
+    primaryContainer = Color(0xFFDBE7FF), onPrimaryContainer = Color(0xFF113C90),
     secondary = Color(0xFF565B67), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE3E5EA), onSecondaryContainer = Color(0xFF22252E),
+    secondaryContainer = Color(0xFFDBE7FF), onSecondaryContainer = Color(0xFF113C90),
     tertiary = Color(0xFF565B67), onTertiary = Color.White,
     tertiaryContainer = Color(0xFFE8E9ED), onTertiaryContainer = Color(0xFF3A3E49),
     background = Color(0xFFF3F4F6), onBackground = Color(0xFF1A1D25),
@@ -39,10 +39,10 @@ private val LanesLight: ColorScheme = lightColorScheme(
 )
 
 private val LanesDark: ColorScheme = darkColorScheme(
-    primary = Color(0xFFF7F3EA), onPrimary = Color(0xFF22252E),
-    primaryContainer = Color(0xFF363B47), onPrimaryContainer = Color(0xFFF5F3EF),
+    primary = Color(0xFF8DB4FF), onPrimary = Color(0xFF0F2149),
+    primaryContainer = Color(0xFF1D3565), onPrimaryContainer = Color(0xFFC2D7FF),
     secondary = Color(0xFFC3C8D3), onSecondary = Color(0xFF22252E),
-    secondaryContainer = Color(0xFF363B47), onSecondaryContainer = Color(0xFFF5F3EF),
+    secondaryContainer = Color(0xFF1D3565), onSecondaryContainer = Color(0xFFC2D7FF),
     tertiary = Color(0xFFB0B5C1), onTertiary = Color(0xFF22252E),
     tertiaryContainer = Color(0xFF353A46), onTertiaryContainer = Color(0xFFDADDE5),
     background = Color(0xFF1F2229), onBackground = Color(0xFFF5F3EF),

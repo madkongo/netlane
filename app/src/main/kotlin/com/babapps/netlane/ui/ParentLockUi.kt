@@ -1,5 +1,11 @@
 package com.babapps.netlane.ui
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
@@ -9,12 +15,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +61,8 @@ private fun PinField(value: String, onChange: (String) -> Unit, label: String, i
     isError = isError,
     visualTransformation = PasswordVisualTransformation(),
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+    shape = RoundedCornerShape(14.dp),
+    colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant),
     modifier = Modifier.fillMaxWidth(),
 )
 
@@ -64,11 +70,14 @@ private fun PinField(value: String, onChange: (String) -> Unit, label: String, i
 @Composable
 fun LockScreen(lock: ParentLock, onUnlock: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().padding(32.dp),
+        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(Modifier.widthIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier.widthIn(max = 360.dp).lightRim(28.dp).background(MaterialTheme.colorScheme.surfaceContainer).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Text(stringResource(R.string.lock_locked_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             MutedText(stringResource(R.string.lock_enter_pin))
             PinEntry(lock, onUnlock, buttonText = stringResource(R.string.lock_unlock))
@@ -99,7 +108,9 @@ fun PinEntry(lock: ParentLock, onUnlock: () -> Unit, buttonText: String) {
                 waiting -> MutedText(stringResource(R.string.lock_wait, (waitUntil - now + 999) / 1000))
                 wrong > 0 -> Text(stringResource(R.string.lock_wrong_pin), color = MaterialTheme.colorScheme.error)
             }
-            Button(
+            LightButton(
+                buttonText,
+                isEnabled = ParentLock.isValidPin(pin) && !waiting && !checking,
                 onClick = {
                     checking = true
                     scope.launch {
@@ -116,9 +127,7 @@ fun PinEntry(lock: ParentLock, onUnlock: () -> Unit, buttonText: String) {
                         prefs.edit().putInt("wrong", wrong).putLong("waitUntil", waitUntil).apply()
                     }
                 },
-                enabled = ParentLock.isValidPin(pin) && !waiting && !checking,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(buttonText) }
+            )
     }
 }
 

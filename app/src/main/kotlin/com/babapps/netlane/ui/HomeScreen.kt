@@ -1,5 +1,6 @@
 package com.babapps.netlane.ui
 
+import androidx.compose.foundation.shape.CircleShape
 import com.babapps.netlane.core.model.Transport
 import com.babapps.netlane.core.model.BuiltInServers
 import com.babapps.netlane.core.model.Lane
@@ -103,7 +104,15 @@ fun HomeScreen(
             Row(Modifier.zIndex(1f).fillMaxWidth().height(64.dp).padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.app_name), fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                 TitleButtons(onSupport = { showSupport = true }, Modifier.weight(1f).padding(start = 10.dp))
-                IconButton(onClick = onOpenSettings) { Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.home_settings)) }
+                IconButton(onClick = onOpenSettings) {
+                    val amber = laneColors(Lane.Safe)
+                    Icon(
+                        Icons.Filled.Settings,
+                        contentDescription = stringResource(R.string.home_settings),
+                        tint = amber.icon,
+                        modifier = Modifier.size(32.dp).background(amber.fill, CircleShape).padding(6.dp),
+                    )
+                }
             }
             PowerButton(running, paused, connecting = config.enabled && status is TunnelStatus.Stopped && !paused, onToggle = onToggle)
             StatusLine(status, stats.total, stats.identifiedPercent, pausedUntilMs = if (paused) config.pausedUntilMs else null, privateDns = strictHost != null, isWaiting = config.autoStartActive)
@@ -213,7 +222,7 @@ private fun DefaultServerCard(serverName: String, subtitle: String, lane: Lane, 
         val colors = laneColors(lane)
         FilledTonalButton(
             onClick = onChange,
-            colors = if (lane == Lane.None) ButtonDefaults.filledTonalButtonColors() else ButtonDefaults.filledTonalButtonColors(colors.fill, colors.text),
+            colors = ButtonDefaults.filledTonalButtonColors(colors.fill, colors.text),
         ) { Text(stringResource(R.string.home_change)) }
     }
 }
@@ -271,9 +280,9 @@ private fun BackupNote(config: AppConfig, down: Set<String>) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = laneColors(Lane.Safe).text,
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(20.dp))
+            .background(laneColors(Lane.Safe).fill, RoundedCornerShape(20.dp))
             .padding(16.dp),
     )
 }

@@ -1,12 +1,20 @@
 package com.babapps.netlane.ui
 
+import androidx.compose.foundation.selection.selectableGroup
+import com.babapps.netlane.core.model.Lane
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import com.babapps.netlane.core.model.AppChoice
 import com.babapps.netlane.core.model.BuiltInServers
 import com.babapps.netlane.core.engine.RuleBook
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,8 +47,8 @@ import androidx.compose.ui.res.stringResource
 import com.babapps.netlane.R
 import kotlinx.coroutines.withContext
 
-/** One option in a pick-one dialog. */
-data class Choice<T>(val value: T, val title: String, val subtitle: String = "")
+/** One option in a pick-one dialog. [lane]: the colour of the server it stands for. */
+data class Choice<T>(val value: T, val title: String, val subtitle: String = "", val lane: Lane? = null)
 
 @Composable
 fun <T> ChoiceDialog(
@@ -53,10 +61,10 @@ fun <T> ChoiceDialog(
     /** Pinned under the choices; tapping in it does not close the dialog. */
     footer: (@Composable () -> Unit)? = null,
 ) {
-    BabaDialog(title = title, onDismiss = onDismiss, closeIcon = true) {
+    PickDialog(title, onDismiss) {
         // The footer stays put under the scrolling choices, so it is seen without scrolling.
         androidx.compose.foundation.layout.Column {
-        LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = if (footer == null) CHOICES_MAX_HEIGHT else CHOICES_WITH_FOOTER_MAX_HEIGHT)) {
+        LazyColumn(Modifier.selectableGroup().weight(1f, fill = false).heightIn(max = if (footer == null) CHOICES_MAX_HEIGHT else CHOICES_WITH_FOOTER_MAX_HEIGHT)) {
             if (note != null) {
                 item {
                     Text(
@@ -64,7 +72,7 @@ fun <T> ChoiceDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-                            .background(MaterialTheme.colorScheme.secondaryContainer, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(16.dp))
                             .padding(12.dp),
                     )
                 }
@@ -72,20 +80,32 @@ fun <T> ChoiceDialog(
             items(choices.size) { i ->
                 val c = choices[i]
                 val isSelected = c.value == selected
+                // A server shows its own colour; anything else the blue of the other controls.
+                val scheme = MaterialTheme.colorScheme
+                val lane = c.lane?.let { laneColors(it) }
+                val accent = if (c.lane == Lane.None) scheme.outline else lane?.icon ?: scheme.primary
+                val shape = RoundedCornerShape(16.dp)
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        .background(
-                            if (isSelected) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
-                            androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                        )
-                        .clickable { onPick(c.value) }
+                    Modifier.fillMaxWidth().padding(vertical = 2.dp).heightIn(min = 56.dp)
+                        .clip(shape)
+                        .background(if (isSelected) lane?.fill ?: scheme.secondaryContainer else Color.Transparent)
+                        .let { if (isSelected) it.border(1.5.dp, accent, shape) else it }
+                        .selectable(selected = isSelected, role = Role.RadioButton) { onPick(c.value) }
                         .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RadioButton(selected = isSelected, onClick = null, modifier = Modifier.padding(horizontal = 12.dp))
-                    Column {
-                        Text(c.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                        if (c.subtitle.isNotEmpty()) MutedText(c.subtitle)
+                    RadioButton(
+                        selected = isSelected,
+                        onClick = null,
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                        colors = RadioButtonDefaults.colors(selectedColor = accent, unselectedColor = if (c.lane == null) scheme.outline else accent),
+                    )
+                    Column(Modifier.padding(end = 12.dp)) {
+                        val text = if (isSelected) lane?.text ?: scheme.onSecondaryContainer else scheme.onSurface
+                        Text(c.title, color = text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                        if (c.subtitle.isNotEmpty()) {
+                            Text(c.subtitle, color = if (isSelected) text else scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
             }
@@ -139,13 +159,13 @@ fun AppIcon(packageName: String, modifier: Modifier = Modifier) {
 private const val ICON_PX = 96
 
 /** Material 3 Expressive grouped list: big outer corners, tight inner ones. */
-fun groupShape(index: Int, count: Int): androidx.compose.foundation.shape.RoundedCornerShape {
+fun groupShape(index: Int, count: Int): RoundedCornerShape {
     val outer = 20.dp
     val inner = 6.dp
     return when {
-        count == 1 -> androidx.compose.foundation.shape.RoundedCornerShape(outer)
-        index == 0 -> androidx.compose.foundation.shape.RoundedCornerShape(outer, outer, inner, inner)
-        index == count - 1 -> androidx.compose.foundation.shape.RoundedCornerShape(inner, inner, outer, outer)
-        else -> androidx.compose.foundation.shape.RoundedCornerShape(inner)
+        count == 1 -> RoundedCornerShape(outer)
+        index == 0 -> RoundedCornerShape(outer, outer, inner, inner)
+        index == count - 1 -> RoundedCornerShape(inner, inner, outer, outer)
+        else -> RoundedCornerShape(inner)
     }
 }

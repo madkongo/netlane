@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -58,10 +59,10 @@ fun progressLight(): Array<Pair<Float, Color>> {
 private val RIM_WIDTH = 2.dp
 private val HALO_BLUR = 9.dp
 
-/** An outline of the lanes' light, throwing a soft glow of [halo] strength around it. */
+/** An outline of the lanes' light (or of [colors]), throwing a soft glow of [halo] strength around it. */
 @Composable
-fun Modifier.lightRim(corner: Dp, halo: Float = 0f): Modifier {
-    val light = Brush.horizontalGradient(laneLight())
+fun Modifier.lightRim(corner: Dp, halo: Float = 0f, colors: List<Color> = laneLight()): Modifier {
+    val light = Brush.horizontalGradient(colors)
     val shape = RoundedCornerShape(corner)
     return this
         .drawWithCache {
@@ -76,19 +77,46 @@ fun Modifier.lightRim(corner: Dp, halo: Float = 0f): Modifier {
         .clip(shape)
 }
 
-/** The main button of a first-run screen: the power button's body and rim in a pill. */
+private const val DISABLED_TEXT = 0.45f
+
+/**
+ * The main button everywhere: the power button's body and rim in a pill. [isWide] fills the width, as on the first-run
+ * screens. [isDanger] makes it red, for deleting.
+ */
 @Composable
-fun LightButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun LightButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    isWide: Boolean = true,
+    isEnabled: Boolean = true,
+    isDanger: Boolean = false,
+    onClick: () -> Unit,
+) {
     val isDark = isDarkTheme
+    val scheme = MaterialTheme.colorScheme
     val body = if (isDark) listOf(Color(0xFF3A3F4C), Color(0xFF1F2229)) else listOf(Color.White, Color(0xFFF1F2F6))
+    val rim = when {
+        !isEnabled -> listOf(scheme.outlineVariant, scheme.outlineVariant)
+        isDanger -> listOf(scheme.error, scheme.error)
+        else -> laneLight()
+    }
+    val halo = if (!isEnabled) 0f else if (isDark) 0.6f else 0.35f
+    val height = if (isWide) 56.dp else 48.dp
     Box(
-        modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .lightRim(corner = 28.dp, halo = if (isDark) 0.6f else 0.35f)
+        modifier.let { if (isWide) it.fillMaxWidth() else it }.heightIn(min = height)
+            .lightRim(corner = height / 2, halo = halo, colors = rim)
             .background(Brush.verticalGradient(body))
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(enabled = isEnabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = if (isDark) Color(0xFFFFFBF0) else Color(0xFF22252E), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        val color = if (isDanger) scheme.error else scheme.onSurface
+        Text(
+            text,
+            color = if (isEnabled) color else color.copy(alpha = DISABLED_TEXT),
+            fontSize = if (isWide) 16.sp else 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
     }
 }

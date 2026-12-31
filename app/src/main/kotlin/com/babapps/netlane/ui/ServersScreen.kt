@@ -1,10 +1,10 @@
 package com.babapps.netlane.ui
 
+import com.babapps.netlane.core.model.Lane
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
@@ -108,11 +108,11 @@ fun ServersScreen(modifier: Modifier = Modifier) {
                 }
             }
             fastest?.let { (id, ms) ->
-                item { FastestCard(profileName(LocalResources.current, config, id), ms, isDefault = id == config.defaultProfileId) {
+                item { FastestCard(profileName(LocalResources.current, config, id), ms, laneOf(id), isDefault = id == config.defaultProfileId) {
                     gate.check(LockedAction.Change) { AppGraph.config.update { it.copy(defaultProfileId = id) } }
                 } }
             }
-            item { LaneKey(Modifier.padding(start = 4.dp, bottom = 12.dp)) }
+            item { LaneKey(Modifier.padding(start = 4.dp, top = if (fastest == null) 0.dp else 12.dp, bottom = 12.dp)) }
             items(profiles, key = { it.id }) { profile ->
                 ServerRow(
                     profile = profile,
@@ -207,13 +207,13 @@ private suspend fun testAll(profiles: List<ServerProfile>, show: (String, TestRe
 }
 
 @Composable
-private fun FastestCard(name: String, ms: Long, isDefault: Boolean, onUse: () -> Unit) {
+private fun FastestCard(name: String, ms: Long, lane: Lane, isDefault: Boolean, onUse: () -> Unit) {
     GroupRow(0, 1, onClick = null) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.servers_fastest), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.servers_fastest_value, name, ms), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         }
-        if (isDefault) Label(stringResource(R.string.common_default), LabelKind.Server)
+        if (isDefault) Label(stringResource(R.string.common_default), LabelKind.Server, lane = lane)
         else FilledTonalButton(onClick = onUse) { Text(stringResource(R.string.servers_use_it), fontWeight = FontWeight.SemiBold) }
     }
 }
@@ -250,7 +250,7 @@ private fun ServerRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (isDefault) Label(stringResource(R.string.common_default), LabelKind.Server)
+                if (isDefault) Label(stringResource(R.string.common_default), LabelKind.Server, lane = laneOf(profile.id))
             }
             serverNote(res, profile).takeIf { it.isNotEmpty() }?.let { MutedText(it) }
             Text(
@@ -268,7 +268,7 @@ private fun ServerRow(
             Text(stringResource(R.string.servers_test))
         }
         if (canDelete) IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.servers_delete_desc, profile.name))
+            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.servers_delete_desc, profile.name), tint = MaterialTheme.colorScheme.error)
         }
     }
 }

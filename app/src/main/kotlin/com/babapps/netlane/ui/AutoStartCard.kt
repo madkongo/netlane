@@ -1,5 +1,6 @@
 package com.babapps.netlane.ui
 
+import com.babapps.netlane.core.model.Lane
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -39,8 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import com.babapps.netlane.R
@@ -74,8 +73,8 @@ fun AutoStartCard(config: AppConfig, modifier: Modifier = Modifier) {
             Icon(
                 BoltIcon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(36.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape).padding(8.dp),
+                tint = laneColors(Lane.Safe).icon,
+                modifier = Modifier.size(36.dp).background(laneColors(Lane.Safe).fill, CircleShape).padding(8.dp),
             )
             Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -147,7 +146,7 @@ fun AutoStartSwitch(appLabel: String, pkg: String, config: AppConfig) {
                 .toggleable(value = isPicked, role = Role.Switch, onValueChange = { toggle() }).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(BoltIcon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            Icon(BoltIcon, contentDescription = null, tint = laneColors(Lane.Safe).icon, modifier = Modifier.size(22.dp))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(stringResource(R.string.autostart_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                 MutedText(stringResource(R.string.autostart_app_sub, appLabel))

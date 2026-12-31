@@ -44,6 +44,6 @@ fun tabColors(colour: Lane?): NavigationBarItemColors {
     val lane = colour?.let { laneColors(it) }
     return NavigationBarItemDefaults.colors(
         selectedTextColor = lane?.text ?: scheme.onSurface,
-        indicatorColor = lane?.fill ?: scheme.secondaryContainer,
+        indicatorColor = lane?.fill ?: scheme.surfaceContainerHighest,
     )
 }
