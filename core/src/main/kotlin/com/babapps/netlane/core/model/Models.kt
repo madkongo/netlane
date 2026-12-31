@@ -116,6 +116,8 @@ data class AppConfig(
     val checkUpdates: Boolean = true,
     /** The user is collecting a debug log. */
     val debugLog: Boolean = false,
+    /** The version code whose "What's new" this phone has seen; 0 before the notes existed. */
+    val notesSeenFor: Int = 0,
 ) {
     val allProfiles: List<ServerProfile> get() = BuiltInServers.all + customProfiles
 }

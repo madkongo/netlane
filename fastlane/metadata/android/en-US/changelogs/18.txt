@@ -1,3 +1,0 @@
-Support Netlane: a new row in Settings, for anyone who wants to leave a tip.
-A debug log you can share when something goes wrong.
-The first public release.

@@ -336,7 +336,7 @@
     <string name="licences_title">تراخيص المصادر المفتوحة</string>
     <string name="log_skips_note">قد يتجاوز %1$s تطبيق Netlane باستخدام DNS آمن خاص به.</string>
     <string name="support_title">ادعم Netlane</string>
-    <string name="support_body">Netlane مجاني، بلا إعلانات ولا تتبّع. مساهمة صغيرة تساعد على استمراره. شكرًا لك!</string>
+    <string name="support_body">أطوّر Netlane في وقت فراغي. وهو مجاني ومفتوح المصدر، بلا إعلانات ولا تتبّع. إن كان مفيدًا لك، فمساهمة صغيرة تساعدني على الاستمرار. شكرًا لك!</string>
     <string name="support_opens_in_browser">يُفتح في المتصفح</string>
     <string name="update_section">التحديثات</string>
     <string name="update_check">البحث عن تحديثات</string>
@@ -359,4 +359,11 @@
     <string name="debug_saved">تم حفظ السجل</string>
     <string name="debug_delete">حذف</string>
     <string name="debug_empty">السجل فارغ</string>
+    <string name="support_button">دعم</string>
+    <string name="whatsnew_title">ما الجديد</string>
+    <string name="whatsnew_ok">حسنًا</string>
+    <string name="whatsnew_all">كل ملاحظات الإصدارات</string>
+    <string name="group_title">مجموعة تيليجرام</string>
+    <string name="whatsnew_100">أول إصدار عام. شكرًا لتجربة Netlane!</string>
+    <string name="update_prompt_text">تبقى إعداداتك كما هي.</string>
 </resources>

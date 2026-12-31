@@ -318,7 +318,7 @@
     <string name="licences_title">Licenças de código aberto</string>
     <string name="log_skips_note">%1$s pode ignorar o Netlane usando um DNS seguro próprio.</string>
     <string name="support_title">Apoie o Netlane</string>
-    <string name="support_body">O Netlane é gratuito, sem anúncios nem rastreamento. Uma pequena gorjeta ajuda a mantê-lo. Obrigado!</string>
+    <string name="support_body">Faço o Netlane no meu tempo livre. Ele é gratuito e de código aberto, sem anúncios nem rastreamento. Se for útil para você, uma pequena gorjeta me ajuda a continuar. Agradeço!</string>
     <string name="support_opens_in_browser">Abre no navegador</string>
     <string name="update_section">Atualizações</string>
     <string name="update_check">Buscar atualizações</string>
@@ -341,4 +341,11 @@
     <string name="debug_saved">Registro salvo</string>
     <string name="debug_delete">Excluir</string>
     <string name="debug_empty">O registro está vazio</string>
+    <string name="support_button">Apoiar</string>
+    <string name="whatsnew_title">Novidades</string>
+    <string name="whatsnew_ok">OK</string>
+    <string name="whatsnew_all">Todas as notas de versão</string>
+    <string name="group_title">Grupo no Telegram</string>
+    <string name="whatsnew_100">A primeira versão pública. Obrigado por testar o Netlane!</string>
+    <string name="update_prompt_text">Suas configurações continuam como estão.</string>
 </resources>

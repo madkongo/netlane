@@ -312,7 +312,7 @@
     <string name="licences_title">مجوزهای متن‌باز</string>
     <string name="log_skips_note">%1$s ممکن است با DNS امن خودش Netlane را دور بزند.</string>
     <string name="support_title">حمایت از Netlane</string>
-    <string name="support_body">Netlane رایگان است، بدون تبلیغات و ردیابی. یک کمک کوچک به ادامهٔ آن کمک می‌کند. سپاسگزاریم!</string>
+    <string name="support_body">Netlane را در وقت آزادم می‌سازم. رایگان و متن‌باز است، بدون تبلیغات و ردیابی. اگر برایتان مفید است، یک کمک کوچک به من برای ادامه کمک می‌کند. سپاسگزارم!</string>
     <string name="support_opens_in_browser">در مرورگر باز می‌شود</string>
     <string name="update_section">به‌روزرسانی‌ها</string>
     <string name="update_check">بررسی به‌روزرسانی</string>
@@ -335,4 +335,11 @@
     <string name="debug_saved">گزارش ذخیره شد</string>
     <string name="debug_delete">حذف</string>
     <string name="debug_empty">گزارش خالی است</string>
+    <string name="support_button">حمایت</string>
+    <string name="whatsnew_title">تازه‌ها</string>
+    <string name="whatsnew_ok">تأیید</string>
+    <string name="whatsnew_all">همهٔ یادداشت‌های انتشار</string>
+    <string name="group_title">گروه تلگرام</string>
+    <string name="whatsnew_100">نخستین نسخهٔ عمومی. ممنون که Netlane را امتحان می‌کنید!</string>
+    <string name="update_prompt_text">تنظیمات شما دست‌نخورده می‌ماند.</string>
 </resources>

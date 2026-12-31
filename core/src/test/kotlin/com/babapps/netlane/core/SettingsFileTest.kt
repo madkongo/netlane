@@ -57,6 +57,12 @@ class SettingsFileTest {
     }
 
     @Test
+    fun `loading a file does not bring back release notes already seen here`() {
+        val text = SettingsFile.write(saved.copy(notesSeenFor = 5))
+        assertEquals(9, SettingsFile.read(text, AppConfig(notesSeenFor = 9))!!.notesSeenFor)
+    }
+
+    @Test
     fun `files that are not Netlane settings are refused`() {
         listOf("", "{not json", "{}", """{"hello":1}""", "[1,2]").forEach { assertNull(SettingsFile.read(it, AppConfig()), it) }
     }

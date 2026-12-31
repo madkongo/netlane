@@ -43,6 +43,7 @@ object Updates {
     private const val KEY_LAST_CHECK = "last_check"
     private const val KEY_FOUND = "found"
     private const val KEY_NOTIFIED = "notified"
+    private const val KEY_OFFERED = "offered"
     private const val OPEN_INTERVAL_MS = 6 * 60 * 60_000L
     private const val MAX_ANSWER_BYTES = 1_000_000L
     private const val BUFFER = 64 * 1024
@@ -81,6 +82,11 @@ object Updates {
     fun checkNow() {
         AppGraph.scope.launch { check(byUser = true) }
     }
+
+    /** The pop-up offers each version once; after that the card on Home stays. */
+    internal fun wasOffered(version: String) = prefs.getString(KEY_OFFERED, null) == version
+
+    internal fun markOffered(version: String) = prefs.edit { putString(KEY_OFFERED, version) }
 
     /** The daily check: tells about each new version once. */
     suspend fun checkInBackground() {

@@ -499,7 +499,7 @@
     <string name="log_skips_note">%1$s may skip Netlane by using its own secure DNS.</string>
     <!-- Settings > About: where to leave a tip. Brand names stay as they are. -->
     <string name="support_title">Support Netlane</string>
-    <string name="support_body">Netlane is free, with no ads or tracking. A small tip helps keep it going. Thank you!</string>
+    <string name="support_body">I make Netlane in my free time. It\'s free and open source, with no ads or tracking. If it\'s useful to you, a small tip keeps me going. Thank you!</string>
     <string name="support_opens_in_browser">Opens in your browser</string>
     <string name="support_kofi" translatable="false">Ko-fi</string>
     <string name="support_paypal" translatable="false">PayPal</string>
@@ -526,4 +526,13 @@
     <string name="debug_saved">Log saved</string>
     <string name="debug_delete">Delete</string>
     <string name="debug_empty">The log is empty</string>
+    <!-- The Support button on Home, and the window shown once after an update -->
+    <string name="support_button">Support</string>
+    <string name="whatsnew_title">What\'s new</string>
+    <string name="whatsnew_ok">OK</string>
+    <string name="whatsnew_all">All release notes</string>
+    <string name="group_button" translatable="false">Telegram</string>
+    <string name="group_title">Telegram group</string>
+    <string name="whatsnew_100">The first public version. Thank you for trying Netlane!</string>
+    <string name="update_prompt_text">Your settings stay as they are.</string>
 </resources>

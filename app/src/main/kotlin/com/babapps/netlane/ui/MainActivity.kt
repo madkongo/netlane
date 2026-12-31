@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.babapps.netlane.BuildConfig
 import com.babapps.netlane.core.model.LockedAction
 import com.babapps.netlane.data.AppGraph
 import com.babapps.netlane.update.Updates
@@ -78,6 +79,7 @@ class MainActivity : AppCompatActivity() {
             BabaTheme {
                 val config by AppGraph.config.config.collectAsStateWithLifecycle()
                 val openAppsTab = remember { mutableStateOf(false) }
+                val supportPending = rememberSaveable { mutableStateOf(false) }
                 val asksToOpen = config.parentLock?.asksFor(LockedAction.Open) == true && !unlocked.value
                 if (!config.onboardingDone && !asksToOpen) {
                     Scaffold { padding ->
@@ -112,7 +114,9 @@ class MainActivity : AppCompatActivity() {
                             MainScreen(
                                 onToggle = { on -> if (on) toggle(true) else gate.check(LockedAction.TurnOff) { toggle(false) } },
                                 startOnApps = openAppsTab,
+                                mayOfferUpdate = !hasAfterUpdate(config, supportPending) && !showVpnDisclosure.value && waiting == null,
                             )
+                            AfterUpdate(config, supportPending)
                         }
                     }
                     val lock = config.parentLock
@@ -216,7 +220,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Onboarding is over: switch Netlane on if Android allowed the VPN. */
     private fun finishOnboarding() {
-        AppGraph.config.update { it.copy(onboardingDone = true) }
+        AppGraph.config.update { it.copy(onboardingDone = true, notesSeenFor = BuildConfig.VERSION_CODE) }
         if (VpnService.prepare(this) == null) startTunnel()
     }
 
@@ -234,7 +238,7 @@ private enum class Tab(@androidx.annotation.StringRes val label: Int, val icon: 
 }
 
 @androidx.compose.runtime.Composable
-private fun MainScreen(onToggle: (Boolean) -> Unit, startOnApps: androidx.compose.runtime.MutableState<Boolean>) {
+private fun MainScreen(onToggle: (Boolean) -> Unit, startOnApps: androidx.compose.runtime.MutableState<Boolean>, mayOfferUpdate: Boolean) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var settings by rememberSaveable { mutableStateOf(false) }
     if (startOnApps.value) {
@@ -261,7 +265,7 @@ private fun MainScreen(onToggle: (Boolean) -> Unit, startOnApps: androidx.compos
     ) { padding ->
         val modifier = Modifier.padding(padding)
         when (Tab.entries[tab]) {
-            Tab.Home -> HomeScreen(onToggle, onOpenSettings = { settings = true }, onOpenApps = { tab = Tab.Apps.ordinal }, modifier = modifier)
+            Tab.Home -> HomeScreen(onToggle, onOpenSettings = { settings = true }, onOpenApps = { tab = Tab.Apps.ordinal }, mayOfferUpdate = mayOfferUpdate, modifier = modifier)
             Tab.Apps -> AppsScreen(modifier)
             Tab.Servers -> ServersScreen(modifier)
             Tab.Log -> LogScreen(modifier)

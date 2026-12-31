@@ -312,7 +312,7 @@
     <string name="licences_title">ওপেন সোর্স লাইসেন্স</string>
     <string name="log_skips_note">%1$s নিজস্ব নিরাপদ DNS ব্যবহার করে Netlane এড়িয়ে যেতে পারে।</string>
     <string name="support_title">Netlane-কে সহায়তা করুন</string>
-    <string name="support_body">Netlane বিনামূল্যের, এতে কোনো বিজ্ঞাপন বা ট্র্যাকিং নেই। ছোট একটি টিপ এটি চালিয়ে যেতে সাহায্য করে। ধন্যবাদ!</string>
+    <string name="support_body">আমি অবসর সময়ে Netlane তৈরি করি। এটি বিনামূল্যের ও ওপেন সোর্স, কোনো বিজ্ঞাপন বা ট্র্যাকিং নেই। আপনার কাজে লাগলে ছোট একটি টিপ আমাকে চালিয়ে যেতে সাহায্য করে। ধন্যবাদ!</string>
     <string name="support_opens_in_browser">আপনার ব্রাউজারে খুলবে</string>
     <string name="update_section">আপডেট</string>
     <string name="update_check">আপডেট খুঁজুন</string>
@@ -335,4 +335,11 @@
     <string name="debug_saved">লগ সেভ হয়েছে</string>
     <string name="debug_delete">মুছুন</string>
     <string name="debug_empty">লগ খালি</string>
+    <string name="support_button">সহায়তা</string>
+    <string name="whatsnew_title">নতুন কী</string>
+    <string name="whatsnew_ok">ঠিক আছে</string>
+    <string name="whatsnew_all">সব রিলিজ নোট</string>
+    <string name="group_title">টেলিগ্রাম গ্রুপ</string>
+    <string name="whatsnew_100">প্রথম সর্বজনীন সংস্করণ। Netlane ব্যবহার করে দেখার জন্য ধন্যবাদ!</string>
+    <string name="update_prompt_text">আপনার সেটিংস যেমন আছে তেমনই থাকবে।</string>
 </resources>

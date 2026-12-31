@@ -324,7 +324,7 @@
     <string name="licences_title">Лицензии открытого ПО</string>
     <string name="log_skips_note">%1$s может обходить Netlane через свой безопасный DNS.</string>
     <string name="support_title">Поддержать Netlane</string>
-    <string name="support_body">Netlane бесплатен, без рекламы и слежки. Небольшие чаевые помогают ему развиваться. Спасибо!</string>
+    <string name="support_body">Я делаю Netlane в свободное время. Он бесплатный и с открытым кодом, без рекламы и слежки. Если он вам полезен, небольшие чаевые помогают мне продолжать. Спасибо!</string>
     <string name="support_opens_in_browser">Откроется в браузере</string>
     <string name="update_section">Обновления</string>
     <string name="update_check">Проверять обновления</string>
@@ -347,4 +347,11 @@
     <string name="debug_saved">Журнал сохранён</string>
     <string name="debug_delete">Удалить</string>
     <string name="debug_empty">Журнал пуст</string>
+    <string name="support_button">Поддержать</string>
+    <string name="whatsnew_title">Что нового</string>
+    <string name="whatsnew_ok">ОК</string>
+    <string name="whatsnew_all">Все заметки о версиях</string>
+    <string name="group_title">Группа в Telegram</string>
+    <string name="whatsnew_100">Первая публичная версия. Спасибо, что пробуете Netlane!</string>
+    <string name="update_prompt_text">Ваши настройки сохранятся.</string>
 </resources>

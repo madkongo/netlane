@@ -13,8 +13,8 @@ android {
         // (1051), so per-app servers can't work there (seen 2026-12-28).
         minSdk { version = release(30) }
         targetSdk { version = release(36) }
-        versionCode = 18
-        versionName = "0.9.6"
+        versionCode = 20
+        versionName = "1.0"
     }
 
     // Netlane's permanent key (made 2026-12-29). The file lives outside the repo; its password is in the macOS Keychain item

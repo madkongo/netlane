@@ -306,7 +306,7 @@
     <string name="licences_title">Giấy phép nguồn mở</string>
     <string name="log_skips_note">%1$s có thể bỏ qua Netlane bằng DNS bảo mật riêng.</string>
     <string name="support_title">Ủng hộ Netlane</string>
-    <string name="support_body">Netlane miễn phí, không quảng cáo, không theo dõi. Một khoản ủng hộ nhỏ giúp ứng dụng tiếp tục phát triển. Cảm ơn bạn!</string>
+    <string name="support_body">Tôi làm Netlane vào thời gian rảnh. Ứng dụng miễn phí, mã nguồn mở, không quảng cáo, không theo dõi. Nếu bạn thấy hữu ích, một khoản ủng hộ nhỏ giúp tôi tiếp tục. Cảm ơn bạn!</string>
     <string name="support_opens_in_browser">Mở trong trình duyệt</string>
     <string name="update_section">Cập nhật</string>
     <string name="update_check">Kiểm tra bản cập nhật</string>
@@ -329,4 +329,11 @@
     <string name="debug_saved">Đã lưu nhật ký</string>
     <string name="debug_delete">Xóa</string>
     <string name="debug_empty">Nhật ký trống</string>
+    <string name="support_button">Ủng hộ</string>
+    <string name="whatsnew_title">Có gì mới</string>
+    <string name="whatsnew_ok">OK</string>
+    <string name="whatsnew_all">Tất cả ghi chú phát hành</string>
+    <string name="group_title">Nhóm Telegram</string>
+    <string name="whatsnew_100">Phiên bản công khai đầu tiên. Cảm ơn bạn đã dùng thử Netlane!</string>
+    <string name="update_prompt_text">Cài đặt của bạn được giữ nguyên.</string>
 </resources>

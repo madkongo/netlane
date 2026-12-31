@@ -32,7 +32,7 @@ object SettingsFile {
             enabled = fresh.enabled, pausedUntilMs = fresh.pausedUntilMs, vpnDisclosureAccepted = fresh.vpnDisclosureAccepted,
             appListDisclosureAccepted = fresh.appListDisclosureAccepted, onboardingDone = fresh.onboardingDone, deviceKey = null,
             parentLock = null, autoStart = fresh.autoStart, usageDisclosureAccepted = fresh.usageDisclosureAccepted,
-            debugLog = fresh.debugLog,
+            debugLog = fresh.debugLog, notesSeenFor = fresh.notesSeenFor,
         )
         return json.encodeToString(Envelope.serializer(), Envelope(KIND, VERSION, choices))
     }
@@ -58,6 +58,7 @@ object SettingsFile {
             autoStart = here.autoStart,
             usageDisclosureAccepted = here.usageDisclosureAccepted,
             debugLog = here.debugLog,
+            notesSeenFor = here.notesSeenFor,
         )
     }
 }
@@ -78,6 +79,7 @@ fun AppConfig.forThisPhone(key: String): AppConfig {
         autoStart = fresh.autoStart,
         usageDisclosureAccepted = fresh.usageDisclosureAccepted,
         debugLog = fresh.debugLog,
+        notesSeenFor = fresh.notesSeenFor,
         deviceKey = key,
     )
 }

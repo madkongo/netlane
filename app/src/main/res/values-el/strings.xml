@@ -312,7 +312,7 @@
     <string name="licences_title">Άδειες ανοικτού κώδικα</string>
     <string name="log_skips_note">Η εφαρμογή %1$s ίσως παρακάμπτει το Netlane με δικό της ασφαλές DNS.</string>
     <string name="support_title">Στηρίξτε το Netlane</string>
-    <string name="support_body">Το Netlane είναι δωρεάν, χωρίς διαφημίσεις ή παρακολούθηση. Ένα μικρό φιλοδώρημα το βοηθά να συνεχίσει. Ευχαριστούμε!</string>
+    <string name="support_body">Φτιάχνω το Netlane στον ελεύθερο χρόνο μου. Είναι δωρεάν και ανοιχτού κώδικα, χωρίς διαφημίσεις ή παρακολούθηση. Αν σας είναι χρήσιμο, ένα μικρό φιλοδώρημα με βοηθά να συνεχίσω. Ευχαριστώ!</string>
     <string name="support_opens_in_browser">Ανοίγει στο πρόγραμμα περιήγησης</string>
     <string name="update_section">Ενημερώσεις</string>
     <string name="update_check">Έλεγχος για ενημερώσεις</string>
@@ -335,4 +335,11 @@
     <string name="debug_saved">Το αρχείο αποθηκεύτηκε</string>
     <string name="debug_delete">Διαγραφή</string>
     <string name="debug_empty">Το αρχείο είναι κενό</string>
+    <string name="support_button">Στήριξη</string>
+    <string name="whatsnew_title">Τι νέο υπάρχει</string>
+    <string name="whatsnew_ok">OK</string>
+    <string name="whatsnew_all">Όλες οι σημειώσεις εκδόσεων</string>
+    <string name="group_title">Ομάδα Telegram</string>
+    <string name="whatsnew_100">Η πρώτη δημόσια έκδοση. Ευχαριστούμε που δοκιμάζεις το Netlane!</string>
+    <string name="update_prompt_text">Οι ρυθμίσεις σου μένουν ως έχουν.</string>
 </resources>

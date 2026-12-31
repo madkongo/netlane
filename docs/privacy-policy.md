@@ -11,7 +11,7 @@ Netlane lets you choose which DNS server each app on your phone uses.
 
 **Where it goes**
 - Each lookup is sent to the DNS server you chose for that app (for example Cloudflare, Quad9 or a server you added). That server's own privacy policy then applies to the lookup.
-- If "Check for updates" is on, the version from GitHub asks GitHub about once a day, and when you open Netlane, whether there is a newer version. GitHub sees your IP address, as with any visit to it; [its privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) applies. You can switch this off in Settings. The F-Droid version doesn't do this.
+- If "Check for updates" is on, the version from GitHub asks GitHub about once a day, and when you open Netlane, whether there is a newer version. GitHub sees your IP address, as with any visit to it; [its privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) applies. You can switch this off in Settings. A build without the updater (`fdroid` in the source code) doesn't do this.
 - Nothing is sent to us. Netlane has no servers and no accounts, and it contains no analytics or advertising SDKs.
 
 **What stays on your phone**

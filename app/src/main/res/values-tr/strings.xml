@@ -312,7 +312,7 @@
     <string name="licences_title">Açık kaynak lisansları</string>
     <string name="log_skips_note">%1$s, kendi güvenli DNS’iyle Netlane’i atlayabilir.</string>
     <string name="support_title">Netlane\'i destekleyin</string>
-    <string name="support_body">Netlane ücretsizdir; reklam ve takip yoktur. Küçük bir bahşiş devam etmesine yardımcı olur. Teşekkürler!</string>
+    <string name="support_body">Netlane\'i boş zamanlarımda geliştiriyorum. Ücretsiz ve açık kaynaklıdır; reklam ve takip yoktur. İşinize yarıyorsa küçük bir bahşiş devam etmeme yardımcı olur. Teşekkürler!</string>
     <string name="support_opens_in_browser">Tarayıcınızda açılır</string>
     <string name="update_section">Güncellemeler</string>
     <string name="update_check">Güncellemeleri denetle</string>
@@ -335,4 +335,11 @@
     <string name="debug_saved">Günlük kaydedildi</string>
     <string name="debug_delete">Sil</string>
     <string name="debug_empty">Günlük boş</string>
+    <string name="support_button">Destek</string>
+    <string name="whatsnew_title">Yenilikler</string>
+    <string name="whatsnew_ok">Tamam</string>
+    <string name="whatsnew_all">Tüm sürüm notları</string>
+    <string name="group_title">Telegram grubu</string>
+    <string name="whatsnew_100">İlk herkese açık sürüm. Netlane\'i denediğiniz için teşekkürler!</string>
+    <string name="update_prompt_text">Ayarlarınız olduğu gibi kalır.</string>
 </resources>

@@ -52,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +76,7 @@ import com.babapps.netlane.core.model.defaultFor
 import com.babapps.netlane.core.model.isPaused
 import com.babapps.netlane.data.AppGraph
 import com.babapps.netlane.update.UpdateCard
+import com.babapps.netlane.update.UpdatePrompt
 import com.babapps.netlane.vpn.ForegroundApp
 import com.babapps.netlane.vpn.PrivateDnsCheck
 import com.babapps.netlane.vpn.TunnelControl
@@ -91,6 +93,7 @@ fun HomeScreen(
     onToggle: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenApps: () -> Unit,
+    mayOfferUpdate: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val config by AppGraph.config.config.collectAsStateWithLifecycle()
@@ -105,6 +108,7 @@ fun HomeScreen(
     }
     val gate = LocalPinGate.current
     var pickDefault by remember { mutableStateOf(false) }
+    var showSupport by rememberSaveable { mutableStateOf(false) }
     var editSlot by remember { mutableStateOf<Pair<NetworkMatch, Int>?>(null) }
     val running = status is TunnelStatus.Running
     val paused = config.isPaused(System.currentTimeMillis()) && !running
@@ -112,7 +116,8 @@ fun HomeScreen(
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Row(Modifier.fillMaxWidth().height(64.dp).padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.app_name), Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.app_name), fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+                TitleButtons(onSupport = { showSupport = true }, Modifier.weight(1f).padding(start = 10.dp))
                 IconButton(onClick = onOpenSettings) { Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.home_settings)) }
             }
             PowerButton(running, paused, connecting = config.enabled && status is TunnelStatus.Stopped && !paused, onToggle = onToggle)
@@ -145,6 +150,9 @@ fun HomeScreen(
     }
 
     editSlot?.let { (match, _) -> NetworkServerDialog(config, match, stringResource(slotTitle(match))) { editSlot = null } }
+    // Only here, where the card shows the download, and never on top of another window.
+    if (mayOfferUpdate && !showSupport && !pickDefault && editSlot == null) UpdatePrompt()
+    if (showSupport) SupportDialog(onDismiss = { showSupport = false })
     if (pickDefault) {
         val res = LocalResources.current
         ChoiceDialog(

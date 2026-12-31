@@ -15,3 +15,6 @@ fun UpdateSettings() = Unit
 
 @Composable
 fun UpdateCard() = Unit
+
+@Composable
+fun UpdatePrompt() = Unit

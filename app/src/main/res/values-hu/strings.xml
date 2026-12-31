@@ -312,7 +312,7 @@
     <string name="licences_title">Nyílt forráskódú licencek</string>
     <string name="log_skips_note">A(z) %1$s saját biztonságos DNS-sel megkerülheti a Netlane-t.</string>
     <string name="support_title">A Netlane támogatása</string>
-    <string name="support_body">A Netlane ingyenes, reklámok és követés nélkül. Egy kis borravaló segít a folytatásban. Köszönjük!</string>
+    <string name="support_body">A Netlane-t szabadidőmben készítem. Ingyenes és nyílt forráskódú, reklámok és követés nélkül. Ha hasznosnak találod, egy kis borravaló segít folytatni. Köszönöm!</string>
     <string name="support_opens_in_browser">A böngészőben nyílik meg</string>
     <string name="update_section">Frissítések</string>
     <string name="update_check">Frissítések keresése</string>
@@ -335,4 +335,11 @@
     <string name="debug_saved">Napló mentve</string>
     <string name="debug_delete">Törlés</string>
     <string name="debug_empty">A napló üres</string>
+    <string name="support_button">Támogatás</string>
+    <string name="whatsnew_title">Újdonságok</string>
+    <string name="whatsnew_ok">OK</string>
+    <string name="whatsnew_all">Minden kiadási megjegyzés</string>
+    <string name="group_title">Telegram-csoport</string>
+    <string name="whatsnew_100">Az első nyilvános verzió. Köszönjük, hogy kipróbálod a Netlane-t!</string>
+    <string name="update_prompt_text">A beállításaid megmaradnak.</string>
 </resources>

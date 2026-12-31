@@ -11,7 +11,7 @@ For example: a family filter for a kids' game, AdGuard for one app, and your nor
 * A log of which app looked up what, kept on your phone for 24 hours
 * A backup server for when yours stops answering
 * A PIN lock for parents
-* 18 languages
+* 19 languages
 
 <b>How it works</b>
 
@@ -19,6 +19,6 @@ Netlane uses Android's VPN feature on the phone itself, and only DNS lookups go 
 
 <b>Privacy</b>
 
-No accounts, ads, analytics or servers of ours. Your lookups go only to the DNS servers you choose.
+No accounts, ads, analytics or servers of ours. Your lookups go only to the DNS servers you choose. The version from GitHub also asks GitHub for updates; you can switch that off.
 
 Works on Android 11 and later. No root needed.

@@ -318,7 +318,7 @@
     <string name="licences_title">רישיונות קוד פתוח</string>
     <string name="log_skips_note">ייתכן ש-%1$s עוקפת את Netlane בעזרת DNS מאובטח משלה.</string>
     <string name="support_title">תמיכה ב-Netlane</string>
-    <string name="support_body">Netlane חינמית, בלי פרסומות ובלי מעקב. תרומה קטנה עוזרת לה להמשיך. תודה!</string>
+    <string name="support_body">Netlane נבנית בזמני הפנוי. היא חינמית ובקוד פתוח, בלי פרסומות ובלי מעקב. אם היא שימושית לכם, תרומה קטנה עוזרת לי להמשיך. תודה!</string>
     <string name="support_opens_in_browser">נפתח בדפדפן</string>
     <string name="update_section">עדכונים</string>
     <string name="update_check">חיפוש עדכונים</string>
@@ -341,4 +341,11 @@
     <string name="debug_saved">היומן נשמר</string>
     <string name="debug_delete">מחיקה</string>
     <string name="debug_empty">היומן ריק</string>
+    <string name="support_button">תמיכה</string>
+    <string name="whatsnew_title">מה חדש</string>
+    <string name="whatsnew_ok">אישור</string>
+    <string name="whatsnew_all">כל הערות הגרסה</string>
+    <string name="group_title">קבוצת טלגרם</string>
+    <string name="whatsnew_100">הגרסה הציבורית הראשונה. תודה שניסית את Netlane!</string>
+    <string name="update_prompt_text">ההגדרות שלך יישארו כמו שהן.</string>
 </resources>

@@ -56,12 +56,14 @@ private val LIBRARIES = listOf(
 
 @Composable
 fun AboutRows(onOpen: (AboutPage) -> Unit) = Column {
+    val context = LocalContext.current
     var support by rememberSaveable { mutableStateOf(false) }
-    GroupRow(0, 5, onClick = { onOpen(AboutPage.Help) }) { RowTitle(stringResource(R.string.help_title)) }
-    GroupRow(1, 5, onClick = { support = true }) { RowTitle(stringResource(R.string.support_title)) }
-    GroupRow(2, 5, onClick = { onOpen(AboutPage.DebugLog) }) { RowTitle(stringResource(R.string.debug_title)) }
-    GroupRow(3, 5, onClick = { onOpen(AboutPage.Licences) }) { RowTitle(stringResource(R.string.licences_title)) }
-    GroupRow(4, 5) {
+    GroupRow(0, 6, onClick = { onOpen(AboutPage.Help) }) { RowTitle(stringResource(R.string.help_title)) }
+    GroupRow(1, 6, onClick = { support = true }) { RowTitle(stringResource(R.string.support_title)) }
+    GroupRow(2, 6, onClick = { openPage(context, GROUP_PAGE) }) { RowTitle(stringResource(R.string.group_title)) }
+    GroupRow(3, 6, onClick = { onOpen(AboutPage.DebugLog) }) { RowTitle(stringResource(R.string.debug_title)) }
+    GroupRow(4, 6, onClick = { onOpen(AboutPage.Licences) }) { RowTitle(stringResource(R.string.licences_title)) }
+    GroupRow(5, 6) {
         RowTitle(stringResource(R.string.app_name), Modifier.weight(1f))
         MutedText(ltr(BuildConfig.VERSION_NAME))
     }

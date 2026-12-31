@@ -318,7 +318,7 @@
     <string name="licences_title">Licences open source</string>
     <string name="log_skips_note">%1$s peut contourner Netlane avec son propre DNS sécurisé.</string>
     <string name="support_title">Soutenir Netlane</string>
-    <string name="support_body">Netlane est gratuit, sans publicité ni pistage. Un petit pourboire l\'aide à continuer. Merci !</string>
+    <string name="support_body">Je développe Netlane sur mon temps libre. Il est gratuit et open source, sans publicité ni pistage. S\'il vous est utile, un petit pourboire m\'aide à continuer. Merci !</string>
     <string name="support_opens_in_browser">S’ouvre dans votre navigateur</string>
     <string name="update_section">Mises à jour</string>
     <string name="update_check">Rechercher des mises à jour</string>
@@ -341,4 +341,11 @@
     <string name="debug_saved">Journal enregistré</string>
     <string name="debug_delete">Supprimer</string>
     <string name="debug_empty">Le journal est vide</string>
+    <string name="support_button">Soutenir</string>
+    <string name="whatsnew_title">Nouveautés</string>
+    <string name="whatsnew_ok">OK</string>
+    <string name="whatsnew_all">Toutes les notes de version</string>
+    <string name="group_title">Groupe Telegram</string>
+    <string name="whatsnew_100">La première version publique. Merci d\'essayer Netlane !</string>
+    <string name="update_prompt_text">Vos réglages sont conservés.</string>
 </resources>

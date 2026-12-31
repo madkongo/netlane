@@ -306,7 +306,7 @@
     <string name="licences_title">开源许可</string>
     <string name="log_skips_note">%1$s 可能会使用自己的安全 DNS 绕过 Netlane。</string>
     <string name="support_title">支持 Netlane</string>
-    <string name="support_body">Netlane 免费，无广告，无跟踪。一点小小的打赏能帮助它继续发展。谢谢！</string>
+    <string name="support_body">我利用业余时间开发 Netlane。它免费、开源，无广告，无跟踪。如果它对你有用，一点小小的打赏能支持我继续做下去。谢谢！</string>
     <string name="support_opens_in_browser">在浏览器中打开</string>
     <string name="update_section">更新</string>
     <string name="update_check">检查更新</string>
@@ -329,4 +329,11 @@
     <string name="debug_saved">日志已保存</string>
     <string name="debug_delete">删除</string>
     <string name="debug_empty">日志为空</string>
+    <string name="support_button">支持</string>
+    <string name="whatsnew_title">新功能</string>
+    <string name="whatsnew_ok">确定</string>
+    <string name="whatsnew_all">全部版本说明</string>
+    <string name="group_title">Telegram 群组</string>
+    <string name="whatsnew_100">第一个公开版本。感谢试用 Netlane！</string>
+    <string name="update_prompt_text">你的设置会保留不变。</string>
 </resources>

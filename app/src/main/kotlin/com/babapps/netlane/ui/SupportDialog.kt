@@ -56,7 +56,7 @@ fun SupportDialog(onDismiss: () -> Unit) {
     }
 }
 
-private fun openPage(context: Context, url: String) {
+internal fun openPage(context: Context, url: String) {
     ExternalTrip.start() // a short trip: the parent lock stays open, as for the other outside screens
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))

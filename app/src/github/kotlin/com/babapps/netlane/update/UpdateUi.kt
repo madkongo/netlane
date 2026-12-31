@@ -12,6 +12,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.babapps.netlane.R
 import com.babapps.netlane.core.update.Release
 import com.babapps.netlane.data.AppGraph
+import com.babapps.netlane.ui.BabaDialog
 import com.babapps.netlane.ui.GroupRow
 import com.babapps.netlane.ui.MutedText
 import com.babapps.netlane.ui.SectionTitle
@@ -72,6 +76,30 @@ fun UpdateCard() {
         }
         UpdateButton(state)
     }
+}
+
+/** Offers a new version in a pop-up, once per version. */
+@Composable
+fun UpdatePrompt() {
+    val state by Updates.state.collectAsStateWithLifecycle()
+    val release = (state as? UpdateState.Available)?.takeUnless { it.failed }?.release ?: return
+    var offered by remember(release.version) { mutableStateOf(Updates.wasOffered(release.version)) }
+    if (offered) return
+    val close = {
+        Updates.markOffered(release.version)
+        offered = true
+    }
+    BabaDialog(
+        title = stringResource(R.string.update_available, ltr(release.version)),
+        onDismiss = close,
+        confirmText = stringResource(R.string.update_button),
+        onConfirm = {
+            close()
+            Updates.install(release)
+        },
+        dismissText = stringResource(R.string.common_not_now),
+        dismissOnOutside = false,
+    ) { Text(stringResource(R.string.update_prompt_text)) }
 }
 
 @Composable
